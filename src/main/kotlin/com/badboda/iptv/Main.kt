@@ -1,0 +1,114 @@
+package com.badboda.iptv
+
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Window
+import androidx.compose.ui.window.WindowPlacement
+import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.application
+import androidx.compose.ui.window.rememberWindowState
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.compose.setSingletonImageLoaderFactory
+import coil3.disk.DiskCache
+import coil3.memory.MemoryCache
+import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+import coil3.request.crossfade
+import com.badboda.iptv.data.Core
+import com.badboda.iptv.data.Store
+import com.badboda.iptv.data.ThemeMode
+import com.badboda.iptv.player.VlcEngine
+import com.badboda.iptv.ui.AppModel
+import com.badboda.iptv.ui.BadbodaApp
+import com.badboda.iptv.ui.Lang
+import com.badboda.iptv.ui.theme.BadbodaTheme
+import okio.Path.Companion.toOkioPath
+import java.io.File
+
+fun main() {
+    Lang.apply(Store.value.settings.language)
+    VlcEngine.warmUp()
+    application {
+        val windowState = rememberWindowState(
+            size = DpSize(1360.dp, 860.dp),
+            position = WindowPosition.Aligned(androidx.compose.ui.Alignment.Center),
+        )
+        val scope = rememberCoroutineScope()
+        val model = remember { AppModel(scope) }
+
+        LaunchedEffect(model.fullscreen) {
+            windowState.placement = if (model.fullscreen) WindowPlacement.Fullscreen else WindowPlacement.Floating
+        }
+
+        Window(
+            onCloseRequest = {
+                model.player = null
+                exitApplication()
+            },
+            state = windowState,
+            title = "Badboda IPTV",
+            icon = painterResource("icon.png"),
+            onPreviewKeyEvent = { e ->
+                val player = model.playerKeys
+                when {
+                    player != null -> player(e)
+                    e.type == KeyEventType.KeyDown && e.key == Key.Escape -> model.back()
+                    e.type == KeyEventType.KeyDown && e.key == Key.F11 -> {
+                        model.fullscreen = !model.fullscreen; true
+                    }
+                    else -> false
+                }
+            },
+        ) {
+            window.minimumSize = java.awt.Dimension(960, 600)
+            Root(model)
+        }
+    }
+}
+
+@Composable
+fun Root(model: AppModel) {
+    setSingletonImageLoaderFactory { context -> imageLoader(context) }
+    val state by Store.state.collectAsState()
+    val settings = state.settings
+    LaunchedEffect(settings.language) { Lang.apply(settings.language) }
+    val dark = when (settings.theme) {
+        ThemeMode.SYSTEM -> isSystemInDarkTheme()
+        ThemeMode.LIGHT -> false
+        ThemeMode.DARK, ThemeMode.AMOLED -> true
+    }
+    val arabic = Lang.arabic
+    BadbodaTheme(dark = dark, amoled = settings.theme == ThemeMode.AMOLED, arabic = arabic, lightEffects = settings.lightEffects) {
+        CompositionLocalProvider(LocalLayoutDirection provides if (arabic) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+            BadbodaApp(model)
+        }
+    }
+}
+
+fun imageLoader(context: PlatformContext): ImageLoader =
+    ImageLoader.Builder(context)
+        .components { add(OkHttpNetworkFetcherFactory(callFactory = { Core.http })) }
+        .memoryCache { MemoryCache.Builder().maxSizePercent(context, 0.2).build() }
+        .diskCache {
+            DiskCache.Builder()
+                .directory(File(Core.cacheDir, "images").toOkioPath())
+                .maxSizeBytes(300L * 1024 * 1024)
+                .build()
+        }
+        .crossfade(true)
+        .build()
