@@ -69,8 +69,9 @@ fun main(args: Array<String>) {
     val demo = Store.saveSource(
         Source(id = "demo", name = "Badboda Demo", type = SourceType.M3U, url = "demo://" + File(demoDir, "demo.m3u").absolutePath),
     )
-    settle(2500)
-    val lib = model.library ?: error("demo playlist didn't load")
+    var waited = 0
+    while (model.library == null && waited < 40) { settle(500); waited++ }
+    val lib = model.library ?: error("demo playlist didn't load: ${model.error}")
     // Some history so Home has its rows.
     lib.live.take(5).forEach { Store.addRecent(favKey(demo.id, it)) }
     listOf(lib.live[0], lib.live[3], lib.movies[2], lib.movies[5], lib.series[1]).forEach { Store.toggleFavorite(favKey(demo.id, it)) }
