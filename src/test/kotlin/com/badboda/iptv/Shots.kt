@@ -117,7 +117,9 @@ fun main(args: Array<String>) {
         // A real file through VLC: checks that frames reach the screen.
         model.playUrl("Test video", video.absolutePath, null, 0)
         shot("13-player-vod", 6000)
-        println("player: ${com.badboda.iptv.player.VideoPlayer.current} failure=${com.badboda.iptv.player.VlcEngine.failure}")
+        val vp = com.badboda.iptv.player.VideoPlayer.current
+        println("player: $vp failure=${com.badboda.iptv.player.VlcEngine.failure} mean=${vp?.pixelMean()}")
+        vp?.framePng()?.let { File(out, "13b-raw-frame.png").writeBytes(it) }
         model.player = null
         settle(500)
         model.playLive(lib.live.take(5).map { it.copy(url = video.absolutePath) }, 1)

@@ -160,6 +160,20 @@ class VideoPlayer(factory: MediaPlayerFactory) {
         })
     }
 
+    /** Average byte value of the last frame (diagnostics). */
+    fun pixelMean(): Double = synchronized(lock) {
+        if (pixels.isEmpty()) return -1.0
+        var sum = 0L
+        var i = 0
+        while (i < pixels.size) { sum += (pixels[i].toInt() and 0xFF); i += 97 }
+        sum.toDouble() / (pixels.size / 97)
+    }
+
+    /** The last frame as PNG bytes (diagnostics). */
+    fun framePng(): ByteArray? = frame()?.let { b ->
+        org.jetbrains.skia.Image.makeFromBitmap(b).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
+    }
+
     companion object {
         /** The last player made (for diagnostics in the screenshot run). */
         @Volatile
