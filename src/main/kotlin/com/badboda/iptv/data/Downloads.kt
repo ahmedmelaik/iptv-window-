@@ -137,7 +137,7 @@ object Downloads {
     private fun pump() {
         jobs.entries.removeAll { !it.value.isActive }
         val running = jobs.size
-        val next = _items.value.filter { it.status == DownloadStatus.QUEUED && it.id !in jobs }.take(PARALLEL - running)
+        val next = _items.value.filter { it.status == DownloadStatus.QUEUED && !jobs.containsKey(it.id) }.take(PARALLEL - running)
         for (d in next) {
             jobs[d.id] = scope.launch { run(d.id) }
         }

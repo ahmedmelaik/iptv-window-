@@ -65,12 +65,12 @@ data class AppState(
     val times: Map<String, Long> = emptyMap(),
     /** Online subtitles saved per video url (newest first). */
     val savedSubtitles: Map<String, List<SavedSubtitle>> = emptyMap(),
-)
-
-@Serializable
-data class SavedSubtitle(val path: String, val language: String, val label: String) {
+) {
     val active: Source? get() = sources.firstOrNull { it.id == activeId } ?: sources.firstOrNull()
 }
+
+@Serializable
+data class SavedSubtitle(val path: String, val language: String, val label: String)
 
 object Store {
     private val file get() = File(Core.dir, "state.json")
