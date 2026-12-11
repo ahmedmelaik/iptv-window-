@@ -75,10 +75,14 @@ import com.badboda.iptv.ui.theme.glass
 import kotlinx.coroutines.delay
 
 /** Pictures / stories for the big card, fetched once per title. */
-private val heroDetails = mutableStateMapOf<String, Details>()
+internal val heroDetails = mutableStateMapOf<String, Details>()
 
 @Composable
 fun HomeScreen(model: AppModel) {
+    if (Store.state.collectAsState().value.settings.layout == com.badboda.iptv.data.LayoutStyle.CINEMATIC) {
+        CinematicHome(model)
+        return
+    }
     val lib = model.library ?: return
     val state by Store.state.collectAsState()
     val source = state.active ?: return
@@ -187,11 +191,11 @@ fun HomeScreen(model: AppModel) {
     }
 }
 
-private fun androidx.compose.foundation.lazy.LazyListScope.posters(model: AppModel, list: List<Item>) {
+internal fun androidx.compose.foundation.lazy.LazyListScope.posters(model: AppModel, list: List<Item>) {
     items(list, key = { it.id }) { item -> ItemCard(model, item, list) }
 }
 
-private fun newest(list: List<Item>): List<Item> =
+internal fun newest(list: List<Item>): List<Item> =
     if (list.any { it.added > 0 }) list.sortedByDescending { it.added }.take(24) else list.takeLast(24).reversed()
 
 @Composable
@@ -308,7 +312,7 @@ private fun Hero(model: AppModel, featured: List<Item>) {
 }
 
 @Composable
-private fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+internal fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
     Box(
         Modifier.size(42.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.14f))
             .border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape).interactive(CircleShape, onClick),
@@ -317,7 +321,7 @@ private fun ArrowButton(icon: androidx.compose.ui.graphics.vector.ImageVector, o
 }
 
 @Composable
-private fun Shelf(
+internal fun Shelf(
     title: String,
     onAll: (() -> Unit)? = null,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,

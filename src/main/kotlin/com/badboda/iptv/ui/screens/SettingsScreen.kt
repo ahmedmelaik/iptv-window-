@@ -116,6 +116,16 @@ fun SettingsScreen(model: AppModel) {
             SyncCard()
 
             Card(S.appearance) {
+                Text(S.layoutStyle, style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(
+                        com.badboda.iptv.data.LayoutStyle.GLASS to S.layoutGlass,
+                        com.badboda.iptv.data.LayoutStyle.CINEMATIC to S.layoutCinematic,
+                    ).forEach { (style, label) ->
+                        Pill(label, settings.layout == style, { Store.settings { it.copy(layout = style) } })
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
                 Text(S.theme, style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(

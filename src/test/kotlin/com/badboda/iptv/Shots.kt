@@ -123,6 +123,17 @@ private fun runShots(args: Array<String>) {
     model.selectTab(Tab.HOME); shot("11-home-light")
     model.selectTab(Tab.MOVIES); shot("12-movies-light")
 
+    // Cinematic layout.
+    Store.settings { it.copy(theme = ThemeMode.DARK, layout = com.badboda.iptv.data.LayoutStyle.CINEMATIC) }
+    model.selectTab(Tab.HOME); shot("15-cinematic-home", 2500)
+    model.selectTab(Tab.MOVIES); shot("16-cinematic-movies")
+    model.open(Route.MovieDetails(lib.movies[1])); shot("17-cinematic-movie")
+    Store.settings { it.copy(language = Language.AR) }
+    Lang.apply(Language.AR)
+    model.selectTab(Tab.HOME); shot("18-cinematic-home-arabic", 2500)
+    Store.settings { it.copy(language = Language.EN, layout = com.badboda.iptv.data.LayoutStyle.GLASS) }
+    Lang.apply(Language.EN)
+
     Store.settings { it.copy(theme = ThemeMode.DARK) }
     model.selectTab(Tab.HOME)
     val video = args.getOrNull(1)?.let { File(it) }?.takeIf { it.exists() }

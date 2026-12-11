@@ -191,6 +191,10 @@ object S {
         "Space: تشغيل/إيقاف · ←/→: تقديم وتأخير · ↑/↓: الصوت · PgUp/PgDn: القناة · F: ملء الشاشة · Esc: رجوع",
     )
 
+    val layoutStyle get() = t("Layout", "شكل التطبيق")
+    val layoutGlass get() = t("Floating glass", "زجاج طاير")
+    val layoutCinematic get() = t("Cinematic (Apple TV style)", "سينمائي (زي Apple TV)")
+    val myList get() = t("My list", "قايمتي")
     val trending get() = t("Trending", "الأكثر مشاهدة")
     val newOnes get() = t("New", "جديد")
     val watch get() = t("Watch", "مشاهدة")

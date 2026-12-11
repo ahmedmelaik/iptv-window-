@@ -14,6 +14,10 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK, AMOLED }
 @Serializable
 enum class Language { AUTO, AR, EN }
 
+/** How the app is laid out: floating glass panel, or full-screen "cinematic" (Apple TV style). */
+@Serializable
+enum class LayoutStyle { GLASS, CINEMATIC }
+
 /** A movie / episode the user stopped in the middle of. */
 @Serializable
 data class ResumeEntry(
@@ -30,6 +34,7 @@ data class ResumeEntry(
 @Serializable
 data class Settings(
     val theme: ThemeMode = ThemeMode.DARK,
+    val layout: LayoutStyle = LayoutStyle.GLASS,
     val language: Language = Language.AUTO,
     val tmdbToken: String = "",
     val volume: Int = 100,

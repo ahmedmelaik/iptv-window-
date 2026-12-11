@@ -57,6 +57,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.badboda.iptv.data.CloudSync
 import com.badboda.iptv.data.ContentKind
+import com.badboda.iptv.data.LayoutStyle
 import com.badboda.iptv.data.Store
 import com.badboda.iptv.player.PlayerScreen
 import com.badboda.iptv.ui.screens.AddSourceScreen
@@ -91,40 +92,159 @@ fun BadbodaApp(model: AppModel) {
         if (active == null) {
             AddSourceScreen(model, editing = null, welcome = true)
         } else {
-            Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 28.dp, top = 24.dp, bottom = 24.dp)) {
-                SideRail(model, Modifier.align(Alignment.CenterVertically))
-                Spacer(Modifier.width(22.dp))
-                val panelShape = RoundedCornerShape(34.dp)
-                Column(Modifier.weight(1f).fillMaxHeight().glass(panelShape, level = 0)) {
-                    TopBar(model)
-                    Box(Modifier.weight(1f).fillMaxWidth()) {
-                        val top = model.stack.lastOrNull()
-                        AnimatedContent(
-                            targetState = top ?: model.tab,
-                            transitionSpec = { fadeIn() togetherWith fadeOut() },
-                            label = "page",
-                        ) { page ->
-                            when (page) {
-                                is Route.MovieDetails -> MovieScreen(model, page.item)
-                                is Route.SeriesDetails -> SeriesScreen(model, page.item)
-                                is Route.EditSource -> AddSourceScreen(model, editing = page.source, welcome = false)
-                                Tab.HOME -> TabContent(model) { HomeScreen(model) }
-                                Tab.LIVE -> TabContent(model) { LiveScreen(model) }
-                                Tab.MOVIES -> TabContent(model) { BrowseScreen(model, ContentKind.MOVIE) }
-                                Tab.SERIES -> TabContent(model) { BrowseScreen(model, ContentKind.SERIES) }
-                                Tab.FAVORITES -> TabContent(model) { FavoritesScreen(model) }
-                                Tab.SEARCH -> TabContent(model) { SearchScreen(model) }
-                                Tab.DOWNLOADS -> DownloadsScreen(model)
-                                Tab.SETTINGS -> SettingsScreen(model)
-                                else -> Unit
-                            }
-                        }
+            if (state.settings.layout == LayoutStyle.CINEMATIC) {
+                CinematicShell(model)
+            } else {
+                Row(Modifier.fillMaxSize().padding(start = 20.dp, end = 28.dp, top = 24.dp, bottom = 24.dp)) {
+                    SideRail(model, Modifier.align(Alignment.CenterVertically))
+                    Spacer(Modifier.width(22.dp))
+                    val panelShape = RoundedCornerShape(34.dp)
+                    Column(Modifier.weight(1f).fillMaxHeight().glass(panelShape, level = 0)) {
+                        TopBar(model)
+                        Box(Modifier.weight(1f).fillMaxWidth()) { Pages(model) }
                     }
                 }
             }
         }
 
         model.player?.let { request -> PlayerScreen(model, request) }
+    }
+}
+
+/** The page for the open tab, or the page opened on top of it. */
+@Composable
+private fun Pages(model: AppModel) {
+    val top = model.stack.lastOrNull()
+    AnimatedContent(
+        targetState = top ?: model.tab,
+        transitionSpec = { fadeIn() togetherWith fadeOut() },
+        label = "page",
+    ) { page ->
+        when (page) {
+            is Route.MovieDetails -> MovieScreen(model, page.item)
+            is Route.SeriesDetails -> SeriesScreen(model, page.item)
+            is Route.EditSource -> AddSourceScreen(model, editing = page.source, welcome = false)
+            Tab.HOME -> TabContent(model) { HomeScreen(model) }
+            Tab.LIVE -> TabContent(model) { LiveScreen(model) }
+            Tab.MOVIES -> TabContent(model) { BrowseScreen(model, ContentKind.MOVIE) }
+            Tab.SERIES -> TabContent(model) { BrowseScreen(model, ContentKind.SERIES) }
+            Tab.FAVORITES -> TabContent(model) { FavoritesScreen(model) }
+            Tab.SEARCH -> TabContent(model) { SearchScreen(model) }
+            Tab.DOWNLOADS -> DownloadsScreen(model)
+            Tab.SETTINGS -> SettingsScreen(model)
+            else -> Unit
+        }
+    }
+}
+
+/**
+ * "Cinematic" layout (Apple TV style): pages fill the window, Home's big picture runs under
+ * a floating row of glass pills at the top.
+ */
+@Composable
+private fun CinematicShell(model: AppModel) {
+    val onHero = model.tab == Tab.HOME && model.stack.isEmpty() && model.library != null
+    Box(Modifier.fillMaxSize()) {
+        Box(Modifier.fillMaxSize().padding(top = if (onHero) 0.dp else 86.dp)) { Pages(model) }
+        CinematicNav(model, onHero, Modifier.align(Alignment.TopCenter))
+    }
+}
+
+@Composable
+private fun CinematicNav(model: AppModel, onHero: Boolean, modifier: Modifier = Modifier) {
+    val style = LocalAppStyle.current
+    val sync by CloudSync.state.collectAsState()
+    val pill = RoundedCornerShape(50)
+    // Over the picture the pills are always dark glass with white text.
+    val fill = if (onHero || style.dark) Color(0x8C140E28) else style.panel
+    val edge = if (onHero || style.dark) Color(0x24FFFFFF) else style.glassEdge
+    val text = if (onHero || style.dark) Color.White else MaterialTheme.colorScheme.onSurface
+    val dim = if (onHero || style.dark) Color.White.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant
+    fun Modifier.navGlass() = this.clip(pill).background(fill).border(1.dp, edge, pill)
+
+    Row(
+        modifier.fillMaxWidth().padding(start = 36.dp, end = 36.dp, top = 20.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Row(Modifier.navGlass().padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Image(painterResource("icon.png"), null, modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)))
+            Spacer(Modifier.width(10.dp))
+            Text("Badboda", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+        }
+        Row(Modifier.navGlass().padding(5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            listOf(
+                Tab.HOME to S.home, Tab.LIVE to S.live, Tab.MOVIES to S.movies, Tab.SERIES to S.series,
+                Tab.FAVORITES to S.favorites, Tab.DOWNLOADS to S.downloads,
+            ).forEach { (tab, label) ->
+                val on = model.tab == tab && model.stack.none { it is Route.EditSource }
+                Box(
+                    Modifier.clip(pill)
+                        .then(if (on) Modifier.background(Color.White) else Modifier)
+                        .interactive(pill, { model.selectTab(tab) }, scaleOnHover = false)
+                        .padding(horizontal = 18.dp, vertical = 9.dp),
+                ) {
+                    Text(
+                        label,
+                        color = if (on) Color(0xFF140E28) else text,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                        fontSize = 15.sp,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        // Search: a small pill that turns into a box when used.
+        Row(
+            Modifier.width(if (model.searchQuery.isNotEmpty() || model.tab == Tab.SEARCH) 280.dp else 200.dp).height(46.dp)
+                .navGlass().padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Icon(Icons.Rounded.Search, null, tint = dim, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(8.dp))
+            Box(Modifier.weight(1f)) {
+                if (model.searchQuery.isEmpty()) Text(S.search, color = dim, maxLines = 1)
+                BasicTextField(
+                    value = model.searchQuery,
+                    onValueChange = {
+                        model.searchQuery = it
+                        if (it.isNotBlank() && model.tab != Tab.SEARCH) model.selectTab(Tab.SEARCH)
+                    },
+                    singleLine = true,
+                    textStyle = MaterialTheme.typography.bodyMedium.copy(color = text),
+                    cursorBrush = SolidColor(Accent),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            if (model.searchQuery.isNotEmpty()) {
+                Icon(
+                    Icons.Rounded.Close, S.close, tint = dim,
+                    modifier = Modifier.size(20.dp).clip(CircleShape).interactive(CircleShape, { model.searchQuery = "" }, scaleOnHover = false),
+                )
+            }
+        }
+        Box(
+            Modifier.size(46.dp).navGlass()
+                .then(if (model.tab == Tab.SETTINGS) Modifier.background(Accent) else Modifier)
+                .interactive(CircleShape, { model.selectTab(Tab.SETTINGS) }),
+            contentAlignment = Alignment.Center,
+        ) { Icon(Icons.Rounded.Settings, S.settings, tint = if (model.tab == Tab.SETTINGS) Color.White else text, modifier = Modifier.size(22.dp)) }
+        if (model.refreshing || model.loading) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = Accent)
+        val name = if (sync.signedIn && sync.who.isNotBlank()) sync.who.substringBefore('@') else Store.value.active?.name.orEmpty()
+        if (name.isNotBlank()) {
+            Row(
+                Modifier.widthIn(max = 220.dp).navGlass().interactive(pill, { model.selectTab(Tab.SETTINGS) }, scaleOnHover = false)
+                    .padding(start = 5.dp, end = 14.dp, top = 5.dp, bottom = 5.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(34.dp).background(Color(0xFFE2A9FF), CircleShape), contentAlignment = Alignment.Center) {
+                    Text(name.take(1).uppercase(), color = Color(0xFF2A0F3A), fontWeight = FontWeight.Bold)
+                }
+                Spacer(Modifier.width(10.dp))
+                Text(name, color = text, fontWeight = FontWeight.Medium, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 
