@@ -46,7 +46,7 @@ fun main(args: Array<String>) {
         val end = System.currentTimeMillis() + ms
         while (System.currentTimeMillis() < end) {
             Snapshot.sendApplyNotifications()
-            clock += 16_000_000L
+            clock += 100_000_000L
             scene.render(clock)
             Thread.sleep(40)
         }
@@ -110,10 +110,12 @@ fun main(args: Array<String>) {
         // A real file through VLC: checks that frames reach the screen.
         model.playUrl("Test video", video.absolutePath, null, 0)
         shot("13-player-vod", 6000)
+        println("player: ${com.badboda.iptv.player.VideoPlayer.current} failure=${com.badboda.iptv.player.VlcEngine.failure}")
         model.player = null
         settle(500)
         model.playLive(lib.live.take(5).map { it.copy(url = video.absolutePath) }, 1)
         shot("14-player-live", 5000)
+        println("player: ${com.badboda.iptv.player.VideoPlayer.current}")
         model.player = null
     } else {
         model.playLive(lib.live, 2); shot("13-player-no-vlc", 2500)

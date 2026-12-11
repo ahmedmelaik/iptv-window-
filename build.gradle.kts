@@ -100,4 +100,5 @@ val shots by tasks.registering(JavaExec::class) {
     args(outDir.absolutePath, System.getenv("SHOTS_VIDEO") ?: "")
     systemProperty("badboda.home", home.absolutePath)
     systemProperty("skiko.renderApi", "SOFTWARE")
+    systemProperty("badboda.vlcArgs", "--verbose=1 --aout=dummy")
 }

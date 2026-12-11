@@ -38,6 +38,7 @@ object VlcEngine {
                 "--avcodec-hw=any",
                 "--network-caching=1500",
                 "--live-caching=1500",
+                *(System.getProperty("badboda.vlcArgs")?.split(' ')?.filter { it.isNotBlank() }?.toTypedArray() ?: emptyArray()),
             )
         }.onFailure { failure = it }.getOrNull()
     }
@@ -121,7 +122,12 @@ class VideoPlayer(factory: MediaPlayerFactory) {
         frameCount++
     }
 
+    override fun toString(): String =
+        "VideoPlayer(playing=$playing buffering=$buffering error=$error ended=$ended time=$time length=$length " +
+            "video=${videoWidth}x$videoHeight frames=$frameCount)"
+
     init {
+        current = this
         val surface = factory.videoSurfaces().newVideoSurface(formatCallback, renderCallback, true)
         player.videoSurface().set(surface)
         player.events().addMediaPlayerEventListener(object : MediaPlayerEventAdapter() {
@@ -152,6 +158,12 @@ class VideoPlayer(factory: MediaPlayerFactory) {
                 tracksVersion++
             }
         })
+    }
+
+    companion object {
+        /** The last player made (for diagnostics in the screenshot run). */
+        @Volatile
+        var current: VideoPlayer? = null
     }
 
     /** The newest frame as a Skia bitmap (made on the UI thread), or null before the first one. */

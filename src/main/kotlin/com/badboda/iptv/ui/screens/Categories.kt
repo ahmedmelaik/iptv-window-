@@ -76,7 +76,7 @@ fun CategoryColumn(
     }
     Column(
         modifier.width(270.dp).fillMaxHeight()
-            .background(LocalAppStyle.current.card.copy(alpha = 0.5f))
+            .background(LocalAppStyle.current.bar.copy(alpha = LocalAppStyle.current.bar.alpha * 0.55f))
             .padding(top = 20.dp),
     ) {
         Text(
