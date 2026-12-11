@@ -223,9 +223,11 @@ fun PosterCard(
 
 /** White round play button, as on the cards. */
 @Composable
-fun PlayCircle(size: Dp = 36.dp) {
-    Box(Modifier.size(size).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF140E28), modifier = Modifier.size(size * 0.55f))
+fun PlayCircle(size: Dp = 36.dp, onImage: Boolean = true) {
+    // On a picture: white. On a light glass card: purple, so it still shows.
+    val light = !LocalAppStyle.current.dark && !onImage
+    Box(Modifier.size(size).background(if (light) Accent else Color.White, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(Icons.Rounded.PlayArrow, null, tint = if (light) Color.White else Color(0xFF140E28), modifier = Modifier.size(size * 0.55f))
     }
 }
 

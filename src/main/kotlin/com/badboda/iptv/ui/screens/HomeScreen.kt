@@ -136,7 +136,7 @@ fun HomeScreen(model: AppModel) {
                                 ProgressLine(r.progress, Modifier.clip(RoundedCornerShape(2.dp)))
                             }
                             Spacer(Modifier.width(10.dp))
-                            PlayCircle(30.dp)
+                            PlayCircle(30.dp, onImage = false)
                         }
                     }
                 }

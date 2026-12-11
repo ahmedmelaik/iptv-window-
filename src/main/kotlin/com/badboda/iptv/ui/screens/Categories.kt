@@ -87,7 +87,7 @@ fun CategoryColumn(
             modifier = Modifier.padding(horizontal = 18.dp),
         )
         Spacer(Modifier.height(10.dp))
-        SearchField(query, { query = it }, S.searchCategories, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
+        SearchField(query, { query = it }, S.search, Modifier.fillMaxWidth().padding(horizontal = 12.dp))
         Spacer(Modifier.height(8.dp))
         LazyColumn(
             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp),
