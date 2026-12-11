@@ -191,6 +191,14 @@ object S {
         "Space: تشغيل/إيقاف · ←/→: تقديم وتأخير · ↑/↓: الصوت · PgUp/PgDn: القناة · F: ملء الشاشة · Esc: رجوع",
     )
 
+    val trending get() = t("Trending", "الأكثر مشاهدة")
+    val newOnes get() = t("New", "جديد")
+    val watch get() = t("Watch", "مشاهدة")
+    val details get() = t("Details", "التفاصيل")
+    val youMightLike get() = t("You might like", "ممكن يعجبك")
+    val newEpisodes get() = t("New series", "مسلسلات جديدة")
+    fun minutesLeft(n: Long) = t("$n min left", "باقي $n دقيقة")
+
     // Downloads
     val downloads get() = t("Downloads", "التحميلات")
     val download get() = t("Download", "تحميل")

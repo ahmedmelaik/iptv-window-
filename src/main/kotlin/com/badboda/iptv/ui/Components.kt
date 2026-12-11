@@ -32,6 +32,7 @@ import androidx.compose.material.icons.rounded.FavoriteBorder
 import androidx.compose.material.icons.rounded.Inbox
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Movie
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
@@ -153,7 +154,7 @@ fun Modifier.interactive(
         .pointerHoverIcon(PointerIcon.Hand)
 }
 
-/** Movie / series poster (2:3) with its title under it. */
+/** Movie / series poster (2:3): picture, a soft shade at the bottom with the title on it, and a play button. */
 @Composable
 fun PosterCard(
     title: String,
@@ -163,43 +164,68 @@ fun PosterCard(
     progress: Float? = null,
     badge: String? = null,
     favorite: Boolean = false,
+    caption: String? = null,
     onClick: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(14.dp)
-    Column(modifier) {
+    val shape = RoundedCornerShape(20.dp)
+    Box(
+        modifier.fillMaxWidth().aspectRatio(2f / 3f)
+            .softCard(shape, 20.dp)
+            .interactive(shape, onClick),
+    ) {
+        RemoteImage(image, Modifier.matchParentSize()) { TitleFallback(title, kind) }
         Box(
-            Modifier.fillMaxWidth().aspectRatio(2f / 3f)
-                .softCard(shape, 14.dp)
-                .interactive(shape, onClick),
-        ) {
-            RemoteImage(image, Modifier.matchParentSize()) { TitleFallback(title, kind) }
-            if (badge != null) {
-                Text(
-                    badge,
-                    color = Color.White,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.align(Alignment.TopStart).padding(8.dp)
-                        .background(Accent.copy(alpha = 0.9f), RoundedCornerShape(6.dp))
-                        .padding(horizontal = 6.dp, vertical = 2.dp),
-                )
-            }
-            if (favorite) {
-                Icon(
-                    Icons.Rounded.Favorite, null, tint = Color(0xFFFF6B8A),
-                    modifier = Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp),
-                )
-            }
-            if (progress != null && progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomCenter))
-        }
-        Spacer(Modifier.height(8.dp))
-        Text(
-            title,
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(horizontal = 2.dp),
+            Modifier.matchParentSize().background(
+                Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.85f)),
+            ),
         )
+        if (badge != null) {
+            Text(
+                badge,
+                color = Color.White,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.align(Alignment.TopStart).padding(10.dp)
+                    .background(Accent.copy(alpha = 0.9f), RoundedCornerShape(8.dp))
+                    .padding(horizontal = 7.dp, vertical = 3.dp),
+            )
+        }
+        if (favorite) {
+            Icon(
+                Icons.Rounded.Favorite, null, tint = Color(0xFFFF6B8A),
+                modifier = Modifier.align(Alignment.TopEnd).padding(10.dp).size(18.dp),
+            )
+        }
+        Row(
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 12.dp, end = 10.dp, bottom = if (progress != null && progress > 0f) 16.dp else 12.dp),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            Column(Modifier.weight(1f)) {
+                if (!caption.isNullOrBlank()) {
+                    Text(caption, color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                Text(
+                    title,
+                    color = Color.White,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    lineHeight = 18.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            PlayCircle(32.dp)
+        }
+        if (progress != null && progress > 0f) ProgressLine(progress, Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** White round play button, as on the cards. */
+@Composable
+fun PlayCircle(size: Dp = 36.dp) {
+    Box(Modifier.size(size).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+        Icon(Icons.Rounded.PlayArrow, null, tint = Color(0xFF140E28), modifier = Modifier.size(size * 0.55f))
     }
 }
 

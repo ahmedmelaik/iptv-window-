@@ -34,6 +34,7 @@ import com.badboda.iptv.ui.SearchField
 import com.badboda.iptv.ui.interactive
 import com.badboda.iptv.ui.theme.Accent
 import com.badboda.iptv.ui.theme.LocalAppStyle
+import com.badboda.iptv.ui.theme.glass
 
 /** Special category ids. */
 const val GROUP_ALL = "\u0000all"
@@ -76,8 +77,9 @@ fun CategoryColumn(
     }
     Column(
         modifier.width(270.dp).fillMaxHeight()
-            .background(LocalAppStyle.current.bar.copy(alpha = LocalAppStyle.current.bar.alpha * 0.55f))
-            .padding(top = 20.dp),
+            .padding(start = 22.dp, top = 14.dp, bottom = 22.dp)
+            .glass(RoundedCornerShape(24.dp))
+            .padding(top = 16.dp),
     ) {
         Text(
             S.categories,

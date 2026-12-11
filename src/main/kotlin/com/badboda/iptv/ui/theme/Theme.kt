@@ -109,6 +109,12 @@ data class AppStyle(
     val accentStart: Color,
     val accentEnd: Color,
     val bar: Color,
+    /** Rose glow at the bottom right. */
+    val glowC: Color = Color(0xFFB0466E),
+    /** The big floating panel. */
+    val panel: Color = Color(0x12FFFFFF),
+    /** Thin light edge on glass. */
+    val glassEdge: Color = Color(0x29FFFFFF),
 ) {
     val accent: Brush get() = Brush.linearGradient(listOf(accentStart, accentEnd))
 }
@@ -118,9 +124,9 @@ val DarkStyle = AppStyle(
     base = Color(0xFF0D0A19),
     glowA = Color(0xFF6B3FD6),
     glowB = Color(0xFF3C1F86),
-    card = Color(0x14FFFFFF),
-    cardEdgeTop = Color(0x33FFFFFF),
-    cardEdgeBottom = Color(0x0AFFFFFF),
+    card = Color(0x0FFFFFFF),
+    cardEdgeTop = Color(0x29FFFFFF),
+    cardEdgeBottom = Color(0x0FFFFFFF),
     shadowLight = Color.Transparent,
     shadowDark = Color(0x66000000),
     accentStart = Color(0xFFEDE6FF),
@@ -136,6 +142,9 @@ val AmoledStyle = DarkStyle.copy(
     cardEdgeTop = Color(0x22FFFFFF),
     cardEdgeBottom = Color(0x08FFFFFF),
     bar = Color(0xF0000000),
+    glowC = Color.Transparent,
+    panel = Color(0x0DFFFFFF),
+    glassEdge = Color(0x1FFFFFFF),
 )
 
 val LightStyle = AppStyle(
@@ -143,7 +152,7 @@ val LightStyle = AppStyle(
     base = Color(0xFFECEEF6),
     glowA = Color(0xFFDCD4FF),
     glowB = Color(0xFFE9F0FF),
-    card = Color(0xFFF1F2F9),
+    card = Color(0x99FFFFFF),
     cardEdgeTop = Color(0xCCFFFFFF),
     cardEdgeBottom = Color(0x14000000),
     shadowLight = Color(0xFFFFFFFF),
@@ -151,6 +160,9 @@ val LightStyle = AppStyle(
     accentStart = Color(0xFFB4A7FF),
     accentEnd = Color(0xFF8C7AF2),
     bar = Color(0xFFF1F2F9),
+    glowC = Color(0xFFF6D3E6),
+    panel = Color(0x8CFFFFFF),
+    glassEdge = Color(0xE6FFFFFF),
 )
 
 val LocalAppStyle = staticCompositionLocalOf { DarkStyle }
@@ -232,7 +244,7 @@ fun BadbodaTheme(dark: Boolean, amoled: Boolean, arabic: Boolean, lightEffects: 
     }
 }
 
-/** Full-screen page background: violet glow (dark) or soft lavender-white (light). */
+/** Full-screen background: big soft colour blobs (violet, rose) behind the floating glass. */
 @Composable
 fun Modifier.appBackground(): Modifier {
     val s = LocalAppStyle.current
@@ -240,22 +252,35 @@ fun Modifier.appBackground(): Modifier {
     return this.drawWithCache {
         val w = size.width
         val h = size.height
-        val a = Brush.radialGradient(
-            listOf(s.glowA.copy(alpha = if (s.dark) 0.55f else 0.7f), Color.Transparent),
-            center = Offset(w * 0.85f, h * 0.05f),
-            radius = maxOf(w, h) * 0.6f,
-        )
-        val b = Brush.radialGradient(
-            listOf(s.glowB.copy(alpha = if (s.dark) 0.45f else 0.8f), Color.Transparent),
-            center = Offset(w * 0.05f, h * 0.55f),
-            radius = maxOf(w, h) * 0.55f,
-        )
+        val m = maxOf(w, h)
+        fun blob(color: Color, alpha: Float, x: Float, y: Float, r: Float) =
+            Brush.radialGradient(listOf(color.copy(alpha = alpha), Color.Transparent), center = Offset(w * x, h * y), radius = m * r)
+        val a = blob(s.glowA, if (s.dark) 0.75f else 0.8f, 0.18f, 0.18f, 0.42f)
+        val b = blob(s.glowC, if (s.dark) 0.55f else 0.6f, 0.88f, 0.85f, 0.45f)
+        val c = blob(s.glowB, if (s.dark) 0.7f else 0.8f, 0.82f, 0.12f, 0.3f)
         onDrawBehind {
             drawRect(s.base)
             drawRect(a)
             drawRect(b)
+            drawRect(c)
+            if (s.dark) drawRect(Color(0x590A0714))
         }
     }
+}
+
+/** A sheet of frosted glass: the floating panel, side rail and the cards inside them. */
+@Composable
+fun Modifier.glass(shape: Shape, level: Int = 1): Modifier {
+    val s = LocalAppStyle.current
+    val fill = when (level) {
+        0 -> s.panel
+        else -> s.card
+    }
+    return this
+        .then(if (!s.dark && !LocalLightEffects.current) Modifier.neuShadow(s, 28.dp, distance = 8.dp, blur = 24.dp) else Modifier)
+        .clip(shape)
+        .background(fill)
+        .border(1.dp, s.glassEdge, shape)
 }
 
 /** Two soft shadows (light up-left, dark down-right): the neumorphic "lifted" look. */

@@ -65,6 +65,9 @@ class AppModel(val scope: CoroutineScope) {
     var player by mutableStateOf<PlayRequest?>(null)
     var fullscreen by mutableStateOf(false)
 
+    /** The search box at the top of the panel. */
+    var searchQuery by mutableStateOf("")
+
     /** Set while the player is open: it gets every key first. */
     var playerKeys: ((KeyEvent) -> Boolean)? = null
 

@@ -118,6 +118,7 @@ fun BrowseScreen(model: AppModel, kind: ContentKind) {
                             title = item.name,
                             image = item.logo,
                             kind = kind,
+                            caption = item.group.takeIf { it.isNotBlank() && group != it },
                             favorite = keyOf(item) in favorites,
                             progress = if (kind == ContentKind.MOVIE) {
                                 state.resume[item.url]?.progress ?: if (item.url in state.watched) 1f else null

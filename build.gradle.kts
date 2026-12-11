@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val appVersion = "1.1.0"
+val appVersion = "1.2.0"
 
 group = "com.badboda.iptv"
 version = appVersion

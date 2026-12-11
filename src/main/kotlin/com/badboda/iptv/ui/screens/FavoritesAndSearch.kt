@@ -82,10 +82,8 @@ fun FavoritesScreen(model: AppModel) {
 @Composable
 fun SearchScreen(model: AppModel) {
     val lib = model.library ?: return
-    var query by rememberSaveable { mutableStateOf("") }
+    val query = model.searchQuery
     var results by remember { mutableStateOf<List<Pair<String, List<Item>>>>(emptyList()) }
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     LaunchedEffect(query, lib) {
         delay(220)
         val q = query.trim()
@@ -98,10 +96,6 @@ fun SearchScreen(model: AppModel) {
         }
     }
     Column(Modifier.fillMaxSize()) {
-        SearchField(
-            query, { query = it }, S.searchHint,
-            Modifier.fillMaxWidth().padding(start = 28.dp, end = 28.dp, top = 24.dp).focusRequester(focus),
-        )
         when {
             query.trim().length < 2 -> EmptyState(S.search, S.typeToSearch)
             results.all { it.second.isEmpty() } -> EmptyState(S.noResults, icon = Icons.Rounded.SearchOff)
@@ -132,7 +126,7 @@ private fun ItemsGrid(model: AppModel, title: String?, sections: List<Pair<Strin
                         model.playLive(channels, channels.indexOf(item))
                     }
                     ContentKind.MOVIE -> PosterCard(
-                        item.name, item.logo, kind = item.kind,
+                        item.name, item.logo, kind = item.kind, caption = item.group.takeIf { it.isNotBlank() },
                         progress = state.resume[item.url]?.progress ?: if (item.url in state.watched) 1f else null,
                         onClick = { model.open(Route.MovieDetails(item)) },
                     )
