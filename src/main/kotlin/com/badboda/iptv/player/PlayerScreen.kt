@@ -73,7 +73,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asComposeImageBitmap
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
@@ -328,22 +329,27 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
             },
         ) {
             @Suppress("UNUSED_VARIABLE") val tick = vp.frameCount
-            val bmp = vp.frame() ?: return@Canvas
-            val sw = bmp.width.toFloat()
-            val sh = bmp.height.toFloat()
+            val img = vp.frame() ?: return@Canvas
+            val sw = img.width.toFloat()
+            val sh = img.height.toFloat()
             if (sw <= 0f || sh <= 0f) return@Canvas
             val (dw, dh) = when (aspect) {
                 Aspect.FILL -> size.width to size.height
                 Aspect.FIT -> minOf(size.width / sw, size.height / sh).let { sw * it to sh * it }
                 Aspect.ZOOM -> maxOf(size.width / sw, size.height / sh).let { sw * it to sh * it }
             }
-            drawImage(
-                bmp.asComposeImageBitmap(),
-                srcOffset = IntOffset.Zero,
-                srcSize = IntSize(bmp.width, bmp.height),
-                dstOffset = IntOffset(((size.width - dw) / 2).toInt(), ((size.height - dh) / 2).toInt()),
-                dstSize = IntSize(dw.toInt(), dh.toInt()),
-            )
+            val x = (size.width - dw) / 2
+            val y = (size.height - dh) / 2
+            drawIntoCanvas { c ->
+                c.nativeCanvas.drawImageRect(
+                    img,
+                    org.jetbrains.skia.Rect.makeWH(sw, sh),
+                    org.jetbrains.skia.Rect.makeXYWH(x, y, dw, dh),
+                    org.jetbrains.skia.SamplingMode.LINEAR,
+                    null,
+                    true,
+                )
+            }
         }
 
         if (vp.buffering && !vp.error) {

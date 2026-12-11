@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Image
 import org.jetbrains.skia.ColorAlphaType
 import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.ImageInfo
@@ -89,7 +89,7 @@ class VideoPlayer(factory: MediaPlayerFactory) {
     private val lock = Any()
     private var pixels: ByteArray = ByteArray(0)
     private var fresh = false
-    private var bitmap: Bitmap? = null
+    private var image: Image? = null
     private var width = 0
     private var height = 0
 
@@ -170,9 +170,7 @@ class VideoPlayer(factory: MediaPlayerFactory) {
     }
 
     /** The last frame as PNG bytes (diagnostics). */
-    fun framePng(): ByteArray? = frame()?.let { b ->
-        org.jetbrains.skia.Image.makeFromBitmap(b).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
-    }
+    fun framePng(): ByteArray? = frame()?.encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes
 
     companion object {
         /** The last player made (for diagnostics in the screenshot run). */
@@ -180,23 +178,23 @@ class VideoPlayer(factory: MediaPlayerFactory) {
         var current: VideoPlayer? = null
     }
 
-    /** The newest frame as a Skia bitmap (made on the UI thread), or null before the first one. */
-    fun frame(): Bitmap? {
+    /**
+     * The newest frame as a Skia image (made on the UI thread from the last copied pixels),
+     * or null before the first one.
+     */
+    fun frame(): Image? {
         synchronized(lock) {
             if (width <= 0 || height <= 0) return null
             if (fresh) {
-                var b = bitmap
-                if (b == null || b.width != width || b.height != height) {
-                    b?.close()
-                    b = Bitmap().apply {
-                        allocPixels(ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE))
-                    }
-                    bitmap = b
+                val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
+                val made = runCatching { Image.makeRaster(info, pixels, width * 4) }.getOrNull()
+                if (made != null) {
+                    image?.close()
+                    image = made
                 }
-                b.installPixels(b.imageInfo, pixels, width * 4)
                 fresh = false
             }
-            return bitmap
+            return image
         }
     }
 
@@ -260,7 +258,7 @@ class VideoPlayer(factory: MediaPlayerFactory) {
         Thread({
             runCatching { player.controls().stop() }
             runCatching { player.release() }
-            synchronized(lock) { bitmap?.close(); bitmap = null }
+            synchronized(lock) { image?.close(); image = null }
         }, "vlc-release").apply { isDaemon = true }.start()
     }
 }

@@ -29,6 +29,16 @@ import java.io.File
  * so every change can be looked at before it ships. Usage: shots <output dir>.
  */
 fun main(args: Array<String>) {
+    try {
+        runShots(args)
+    } catch (e: Throwable) {
+        e.printStackTrace()
+        System.exit(1)
+    }
+    System.exit(0)
+}
+
+private fun runShots(args: Array<String>) {
     val out = File(args.firstOrNull() ?: "shots").apply { mkdirs() }
     val demoDir = File(out.parentFile ?: File("."), "build/demo").apply { mkdirs() }
     // Copy the demo playlist and pictures out of the classpath.
@@ -119,7 +129,7 @@ fun main(args: Array<String>) {
         shot("13-player-vod", 6000)
         val vp = com.badboda.iptv.player.VideoPlayer.current
         println("player: $vp failure=${com.badboda.iptv.player.VlcEngine.failure} mean=${vp?.pixelMean()}")
-        vp?.framePng()?.let { File(out, "13b-raw-frame.png").writeBytes(it) }
+        runCatching { vp?.framePng() }.getOrNull()?.let { File(out, "13b-raw-frame.png").writeBytes(it) }
         model.player = null
         settle(500)
         model.playLive(lib.live.take(5).map { it.copy(url = video.absolutePath) }, 1)
