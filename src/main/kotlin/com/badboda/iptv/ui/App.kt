@@ -144,7 +144,8 @@ private fun Pages(model: AppModel) {
 @Composable
 private fun CinematicShell(model: AppModel) {
     val onHero = model.tab == Tab.HOME && model.stack.isEmpty() && model.library != null
-    Box(Modifier.fillMaxSize()) {
+    // Plain dark page, so the big picture fades into it without an edge.
+    Box(Modifier.fillMaxSize().background(LocalAppStyle.current.base)) {
         Box(Modifier.fillMaxSize().padding(top = if (onHero) 0.dp else 86.dp)) { Pages(model) }
         CinematicNav(model, onHero, Modifier.align(Alignment.TopCenter))
     }
