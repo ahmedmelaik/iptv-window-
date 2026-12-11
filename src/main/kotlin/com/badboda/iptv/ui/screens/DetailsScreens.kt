@@ -44,7 +44,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -276,11 +279,18 @@ private fun DetailPage(
     Box(Modifier.fillMaxSize()) {
         val backdrop = d.backdrop ?: d.poster ?: item.logo
         Box(Modifier.fillMaxWidth().height(520.dp)) {
-            RemoteImage(backdrop, Modifier.matchParentSize().alpha(0.42f))
-            Box(
-                Modifier.matchParentSize().background(
-                    Brush.verticalGradient(listOf(style.base.copy(alpha = 0.2f), style.base.copy(alpha = 0.75f), style.base)),
-                ),
+            // The picture fades out into the page (no hard edge at the bottom).
+            RemoteImage(
+                backdrop,
+                Modifier.matchParentSize()
+                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen; alpha = 0.45f }
+                    .drawWithContent {
+                        drawContent()
+                        drawRect(
+                            Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.6f), Color.Transparent)),
+                            blendMode = BlendMode.DstIn,
+                        )
+                    },
             )
         }
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 40.dp)) {

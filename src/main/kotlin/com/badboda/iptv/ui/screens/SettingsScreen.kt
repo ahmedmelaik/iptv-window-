@@ -95,7 +95,7 @@ fun SettingsScreen(model: AppModel) {
                             val updated = model.library?.takeIf { active && it.sourceId == s.id }?.let { " · " + S.updatedAgo(ago(it.updatedAt)) }.orEmpty()
                             Text(detail + updated, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
                         }
-                        if (!active) SoftButton(S.use, { Store.setActive(s.id); model.selectTab(com.badboda.iptv.ui.Tab.HOME) })
+                        if (!active) SoftButton(S.use, { Store.setActive(s.id); model.load(s); model.selectTab(com.badboda.iptv.ui.Tab.HOME) })
                         else SoftButton(null, { model.load(s, force = true) }, icon = Icons.Rounded.Refresh)
                         Spacer(Modifier.width(8.dp))
                         SoftButton(null, { model.open(Route.EditSource(s)) }, icon = Icons.Rounded.Edit)

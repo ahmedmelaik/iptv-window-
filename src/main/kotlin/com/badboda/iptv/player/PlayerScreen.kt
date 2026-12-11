@@ -221,6 +221,8 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
         delay(3500)
         controls = false
     }
+    // Paused or stopped: keep the controls on screen.
+    LaunchedEffect(vp.playing) { if (!vp.playing) show() }
     LaunchedEffect(toast) {
         if (toast != null) { delay(1600); toast = null }
     }
@@ -330,8 +332,8 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
         ) {
             @Suppress("UNUSED_VARIABLE") val tick = vp.frameCount
             val img = vp.frame() ?: return@Canvas
-            val sw = img.width.toFloat()
-            val sh = img.height.toFloat()
+            val sw = (vp.visibleWidth.takeIf { it > 0 } ?: img.width).toFloat()
+            val sh = (vp.visibleHeight.takeIf { it > 0 } ?: img.height).toFloat()
             if (sw <= 0f || sh <= 0f) return@Canvas
             val (dw, dh) = when (aspect) {
                 Aspect.FILL -> size.width to size.height

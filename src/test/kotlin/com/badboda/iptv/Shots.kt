@@ -129,7 +129,8 @@ private fun runShots(args: Array<String>) {
         shot("13-player-vod", 6000)
         val vp = com.badboda.iptv.player.VideoPlayer.current
         println("player: $vp failure=${com.badboda.iptv.player.VlcEngine.failure} mean=${vp?.pixelMean()}")
-        runCatching { vp?.framePng() }.getOrNull()?.let { File(out, "13b-raw-frame.png").writeBytes(it) }
+        vp?.togglePause()
+        shot("13b-player-paused", 2000)
         model.player = null
         settle(500)
         model.playLive(lib.live.take(5).map { it.copy(url = video.absolutePath) }, 1)

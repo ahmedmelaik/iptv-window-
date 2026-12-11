@@ -90,6 +90,11 @@ class VideoPlayer(factory: MediaPlayerFactory) {
     private var pixels: ByteArray = ByteArray(0)
     private var fresh = false
     private var image: Image? = null
+    private var needSize = true
+
+    /** The picture's real size (VLC's buffer can have a few extra rows at the bottom). */
+    var visibleWidth by mutableIntStateOf(0)
+    var visibleHeight by mutableIntStateOf(0)
     private var width = 0
     private var height = 0
 
@@ -100,6 +105,7 @@ class VideoPlayer(factory: MediaPlayerFactory) {
                 height = sourceHeight
                 pixels = ByteArray(sourceWidth * sourceHeight * 4)
                 fresh = false
+                needSize = true
             }
             videoWidth = sourceWidth
             videoHeight = sourceHeight
@@ -185,6 +191,17 @@ class VideoPlayer(factory: MediaPlayerFactory) {
     fun frame(): Image? {
         synchronized(lock) {
             if (width <= 0 || height <= 0) return null
+            if (needSize) {
+                val d = runCatching { player.video().videoDimension() }.getOrNull()
+                if (d != null && d.width > 0 && d.height > 0) {
+                    visibleWidth = minOf(d.width, width)
+                    visibleHeight = minOf(d.height, height)
+                    needSize = false
+                } else {
+                    visibleWidth = width
+                    visibleHeight = height
+                }
+            }
             if (fresh) {
                 val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.OPAQUE)
                 val made = runCatching { Image.makeRaster(info, pixels, width * 4) }.getOrNull()
