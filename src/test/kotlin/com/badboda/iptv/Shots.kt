@@ -70,7 +70,13 @@ fun main(args: Array<String>) {
         Source(id = "demo", name = "Badboda Demo", type = SourceType.M3U, url = "demo://" + File(demoDir, "demo.m3u").absolutePath),
     )
     var waited = 0
-    while (model.library == null && waited < 40) { settle(500); waited++ }
+    settle(500)
+    println("after save: active=${Store.value.active?.id} loading=${model.loading} lib=${model.library?.live?.size} err=${model.error}")
+    if (model.library == null && !model.loading) model.load(demo)
+    while (model.library == null && waited < 40) {
+        settle(500); waited++
+        println("waiting: loading=${model.loading} lib=${model.library?.live?.size} err=${model.error}")
+    }
     val lib = model.library ?: error("demo playlist didn't load: ${model.error}")
     // Some history so Home has its rows.
     lib.live.take(5).forEach { Store.addRecent(favKey(demo.id, it)) }
