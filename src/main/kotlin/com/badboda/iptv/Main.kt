@@ -43,6 +43,8 @@ import java.io.File
 fun main() {
     Lang.apply(Store.value.settings.language)
     VlcEngine.warmUp()
+    com.badboda.iptv.data.CloudSync.init()
+    com.badboda.iptv.data.Downloads.start()
     application {
         val windowState = rememberWindowState(
             size = DpSize(1360.dp, 860.dp),

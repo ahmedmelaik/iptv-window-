@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val appVersion = "1.0.0"
+val appVersion = "1.1.0"
 
 group = "com.badboda.iptv"
 version = appVersion
@@ -28,27 +28,42 @@ dependencies {
     implementation("uk.co.caprica:vlcj:4.8.3")
 }
 
-// Build-time values (TMDB token from the CI secret, app version) as a Kotlin source file.
+// Build-time values from CI secrets (TMDB, OpenSubtitles, Firebase, Google sign-in) as a Kotlin file.
+fun secret(name: String) = System.getenv(name)?.trim().orEmpty()
+
+/** API key and project id out of the Android app's google-services.json (GOOGLE_SERVICES_JSON secret). */
+fun firebaseConfig(): Pair<String, String> {
+    val text = secret("GOOGLE_SERVICES_JSON").ifBlank { return "" to "" }
+    @Suppress("UNCHECKED_CAST")
+    val root = groovy.json.JsonSlurper().parseText(text) as Map<String, Any?>
+    val project = (root["project_info"] as? Map<String, Any?>)?.get("project_id") as? String ?: ""
+    val clients = root["client"] as? List<Map<String, Any?>> ?: emptyList()
+    val key = clients.firstNotNullOfOrNull { c ->
+        (c["api_key"] as? List<Map<String, Any?>>)?.firstOrNull()?.get("current_key") as? String
+    } ?: ""
+    return key to project
+}
+
 val generateBuildInfo by tasks.registering {
     val out = layout.buildDirectory.dir("generated/buildinfo")
-    val token = System.getenv("TMDB_TOKEN") ?: ""
-    inputs.property("version", appVersion)
-    inputs.property("tmdb", token)
+    val (firebaseKey, firebaseProject) = firebaseConfig()
+    val values = linkedMapOf(
+        "VERSION" to appVersion,
+        "TMDB_TOKEN" to secret("TMDB_TOKEN"),
+        "OPENSUBTITLES_KEY" to secret("OPENSUBTITLES_KEY"),
+        "FIREBASE_API_KEY" to firebaseKey,
+        "FIREBASE_PROJECT_ID" to firebaseProject,
+        "GOOGLE_CLIENT_ID" to secret("GOOGLE_DESKTOP_CLIENT_ID"),
+        "GOOGLE_CLIENT_SECRET" to secret("GOOGLE_DESKTOP_CLIENT_SECRET"),
+    )
+    inputs.property("values", values.toString())
     outputs.dir(out)
     doLast {
         val f = out.get().file("com/badboda/iptv/BuildInfo.kt").asFile
         f.parentFile.mkdirs()
-        val esc = token.replace("\\", "\\\\").replace("\"", "\\\"")
-        f.writeText(
-            """
-            |package com.badboda.iptv
-            |
-            |object BuildInfo {
-            |    const val VERSION = "$appVersion"
-            |    const val TMDB_TOKEN = "$esc"
-            |}
-            |""".trimMargin(),
-        )
+        fun esc(v: String) = v.replace("\\", "\\\\").replace("\"", "\\\"").replace("$", "\\$")
+        val body = values.entries.joinToString("\n") { (k, v) -> "    const val $k = \"${esc(v)}\"" }
+        f.writeText("package com.badboda.iptv\n\nobject BuildInfo {\n$body\n}\n")
     }
 }
 kotlin.sourceSets.main { kotlin.srcDir(generateBuildInfo) }
@@ -66,7 +81,7 @@ compose.desktop {
             copyright = "Badboda"
             // Bundled VLC (libvlc + plugins), put in vlc/windows by CI. Shipped next to the app.
             appResourcesRootDir.set(project.layout.projectDirectory.dir("vlc"))
-            modules("java.naming", "java.sql", "jdk.unsupported", "java.net.http", "jdk.crypto.ec")
+            modules("java.naming", "java.sql", "jdk.unsupported", "java.net.http", "jdk.crypto.ec", "jdk.charsets", "jdk.localedata")
             windows {
                 iconFile.set(project.file("icons/icon.ico"))
                 menuGroup = "Badboda"

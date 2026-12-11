@@ -108,6 +108,9 @@ private fun runShots(args: Array<String>) {
     model.open(Route.SeriesDetails(series))
     shot("06-series")
     model.selectTab(Tab.FAVORITES); shot("07-favorites")
+    com.badboda.iptv.data.Downloads.add(lib.movies[3].url, lib.movies[3].name, lib.movies[3].name, lib.movies[3].name, image = lib.movies[3].logo)
+    com.badboda.iptv.data.Downloads.add("${series.url}?s=1&e=3", series.name, series.name, "S01E03 - Chapter 3", subtitle = "S1 · E3 · Chapter 3", image = series.logo)
+    model.selectTab(Tab.DOWNLOADS); shot("07b-downloads", 3000)
     model.selectTab(Tab.SETTINGS); shot("08-settings")
 
     Store.settings { it.copy(language = Language.AR) }

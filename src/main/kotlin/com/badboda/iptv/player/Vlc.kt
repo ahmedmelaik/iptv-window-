@@ -215,12 +215,14 @@ class VideoPlayer(factory: MediaPlayerFactory) {
         }
     }
 
-    fun play(url: String, userAgent: String, startAt: Long) {
+    fun play(url: String, userAgent: String, startAt: Long, subtitleScale: Int = 100, subtitleFile: String? = null) {
         ended = false; error = false; buffering = true; time = startAt; length = 0
         val options = buildList {
             if (userAgent.isNotBlank()) add(":http-user-agent=$userAgent")
             add(":http-reconnect")
             if (startAt > 0) add(":start-time=${startAt / 1000.0}")
+            if (subtitleScale != 100) add(":sub-text-scale=$subtitleScale")
+            if (subtitleFile != null) add(":sub-file=$subtitleFile")
         }
         player.media().play(url, *options.toTypedArray())
     }
@@ -267,6 +269,10 @@ class VideoPlayer(factory: MediaPlayerFactory) {
 
     fun subtitleTrack(): Int = runCatching { player.subpictures().track() }.getOrDefault(-1)
     fun setSubtitleTrack(id: Int) { player.subpictures().setTrack(id) }
+
+    /** Adds a subtitle file (e.g. downloaded from OpenSubtitles) and shows it. */
+    fun loadSubtitle(path: String): Boolean =
+        runCatching { player.subpictures().setSubTitleFile(path) }.getOrDefault(false).also { tracksVersion++ }
 
     fun stop() { runCatching { player.controls().stop() } }
 

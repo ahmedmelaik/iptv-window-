@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
@@ -95,6 +96,7 @@ fun BadbodaApp(model: AppModel) {
                             Tab.SERIES -> TabContent(model) { BrowseScreen(model, ContentKind.SERIES) }
                             Tab.FAVORITES -> TabContent(model) { FavoritesScreen(model) }
                             Tab.SEARCH -> TabContent(model) { SearchScreen(model) }
+                            Tab.DOWNLOADS -> com.badboda.iptv.ui.screens.DownloadsScreen(model)
                             Tab.SETTINGS -> SettingsScreen(model)
                             else -> Unit
                         }
@@ -146,6 +148,7 @@ private fun SideRail(model: AppModel) {
             Triple(Tab.SERIES, Icons.Rounded.VideoLibrary, S.series),
             Triple(Tab.FAVORITES, Icons.Rounded.Favorite, S.favorites),
             Triple(Tab.SEARCH, Icons.Rounded.Search, S.search),
+            Triple(Tab.DOWNLOADS, Icons.Rounded.Download, S.downloads),
         )
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             items.forEach { (tab, icon, label) ->

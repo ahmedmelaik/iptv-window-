@@ -27,6 +27,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.CheckCircleOutline
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
@@ -104,6 +105,7 @@ fun MovieScreen(model: AppModel, item: Item) {
                 PrimaryButton(S.play, { model.playMovie(item, 0) }, icon = Icons.Rounded.PlayArrow)
             }
             FavoriteButton(key in state.favorites, { Store.toggleFavorite(key) })
+            DownloadButton(item.url, { model.downloadMovie(item) })
             SoftButton(
                 null,
                 { Store.setWatched(item.url, !watched) },
@@ -154,12 +156,21 @@ fun SeriesScreen(model: AppModel, item: Item) {
                 Column(Modifier.padding(horizontal = 40.dp)) {
                     SectionTitle(S.episodes + if (episodes.isNotEmpty()) "  ·  " + S.episodesCount(episodes.size) else "")
                     Spacer(Modifier.height(14.dp))
-                    if (seasons.size > 1) {
-                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            items(seasons) { s -> Pill(S.season(s), s == season, { season = s }) }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (seasons.size > 1) {
+                            LazyRow(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(seasons) { s -> Pill(S.season(s), s == season, { season = s }) }
+                            }
+                        } else {
+                            Spacer(Modifier.weight(1f))
                         }
-                        Spacer(Modifier.height(16.dp))
+                        if (episodes.isNotEmpty()) {
+                            SoftButton(S.downloadSeason, {
+                                episodes.filter { it.season == season }.forEach { model.downloadEpisode(item, it) }
+                            }, icon = Icons.Rounded.Download)
+                        }
                     }
+                    Spacer(Modifier.height(16.dp))
                     if (episodes.isEmpty()) {
                         if (!done) {
                             CircularProgressIndicator(color = Accent, modifier = Modifier.padding(20.dp))
@@ -177,6 +188,7 @@ fun SeriesScreen(model: AppModel, item: Item) {
                     watched = e.url in state.watched,
                     onPlay = { model.playEpisodes(item, episodes, index, state.resume[e.url]?.position ?: 0L) },
                     onToggleWatched = { Store.setWatched(e.url, e.url !in state.watched) },
+                    onDownload = { model.downloadEpisode(item, e) },
                     modifier = Modifier.padding(horizontal = 40.dp),
                 )
             }
@@ -211,6 +223,7 @@ private fun EpisodeRow(
     watched: Boolean,
     onPlay: () -> Unit,
     onToggleWatched: () -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(16.dp)
@@ -255,6 +268,8 @@ private fun EpisodeRow(
                 Text(e.plot, maxLines = 2, overflow = TextOverflow.Ellipsis, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
+        Spacer(Modifier.width(8.dp))
+        DownloadButton(e.url, onDownload, compact = true)
         Spacer(Modifier.width(8.dp))
         SoftButton(
             null,

@@ -18,7 +18,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
-enum class Tab { HOME, LIVE, MOVIES, SERIES, FAVORITES, SEARCH, SETTINGS }
+enum class Tab { HOME, LIVE, MOVIES, SERIES, FAVORITES, SEARCH, DOWNLOADS, SETTINGS }
 
 /** Pages opened on top of a tab. */
 sealed interface Route {
@@ -39,6 +39,9 @@ data class PlayItem(
     val number: Int? = null,
     val group: String = "",
     val userAgent: String = "",
+    /** Episodes: for finding subtitles online. */
+    val season: Int? = null,
+    val episode: Int? = null,
 )
 
 data class PlayRequest(val queue: List<PlayItem>, val index: Int, val startAt: Long = 0L)
@@ -170,14 +173,38 @@ class AppModel(val scope: CoroutineScope) {
                 image = e.image ?: series.logo,
                 live = false,
                 userAgent = s?.userAgent.orEmpty(),
+                season = e.season,
+                episode = e.number,
             )
         }
         player = PlayRequest(queue, index, startAt)
     }
 
-    fun playUrl(title: String, url: String, image: String?, startAt: Long) {
+    fun downloadMovie(item: Item) {
+        com.badboda.iptv.data.Downloads.add(
+            url = item.url, title = item.name, folder = item.name, fileBase = item.name,
+            image = item.logo, userAgent = source()?.userAgent.orEmpty(),
+        )
+    }
+
+    fun downloadEpisode(series: Item, e: Episode) {
+        val code = "S%02dE%02d".format(e.season, e.number)
+        com.badboda.iptv.data.Downloads.add(
+            url = e.url, title = series.name, folder = series.name, fileBase = "$code - ${e.title}",
+            subtitle = "S${e.season} · E${e.number} · ${e.title}", image = e.image ?: series.logo,
+            userAgent = source()?.userAgent.orEmpty(),
+        )
+    }
+
+    fun playUrl(title: String, url: String, image: String?, startAt: Long, subtitle: String? = null) {
         val s = source()
-        player = PlayRequest(listOf(PlayItem(title, url, image, live = false, userAgent = s?.userAgent.orEmpty())), 0, startAt)
+        val (season, episode) = subtitle?.let { Regex("""S(\d+) · E(\d+)""").find(it) }
+            ?.destructured?.let { (a, b) -> a.toIntOrNull() to b.toIntOrNull() } ?: (null to null)
+        player = PlayRequest(
+            listOf(PlayItem(title, url, image, live = false, subtitle = subtitle, userAgent = s?.userAgent.orEmpty(), season = season, episode = episode)),
+            0,
+            startAt,
+        )
     }
 
     /** "Open Live on the last channel": once per start, when entering the Live tab. */

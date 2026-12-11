@@ -15,6 +15,10 @@ jobs:
     runs-on: windows-latest
     env:
       TMDB_TOKEN: ${{ secrets.TMDB_TOKEN }}
+      OPENSUBTITLES_KEY: ${{ secrets.OPENSUBTITLES_KEY }}
+      GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+      GOOGLE_DESKTOP_CLIENT_ID: ${{ secrets.GOOGLE_DESKTOP_CLIENT_ID }}
+      GOOGLE_DESKTOP_CLIENT_SECRET: ${{ secrets.GOOGLE_DESKTOP_CLIENT_SECRET }}
       VLC_VERSION: 3.0.21
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +45,13 @@ jobs:
           "$SRC/vlc-cache-gen.exe" "$(cygpath -w "$PWD/vlc/windows/plugins")" || true
           cp "$SRC/COPYING.txt" vlc/windows/VLC-COPYING.txt || true
           du -sh vlc/windows
+
+      - name: Which online services are built in
+        shell: bash
+        run: |
+          for v in TMDB_TOKEN OPENSUBTITLES_KEY GOOGLE_SERVICES_JSON GOOGLE_DESKTOP_CLIENT_ID GOOGLE_DESKTOP_CLIENT_SECRET; do
+            if [ -n "${!v}" ]; then echo "$v: set"; else echo "::warning::$v secret is not set"; fi
+          done
 
       - name: Build installer and portable app
         shell: bash

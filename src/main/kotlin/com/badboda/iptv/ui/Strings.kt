@@ -191,6 +191,81 @@ object S {
         "Space: تشغيل/إيقاف · ←/→: تقديم وتأخير · ↑/↓: الصوت · PgUp/PgDn: القناة · F: ملء الشاشة · Esc: رجوع",
     )
 
+    // Downloads
+    val downloads get() = t("Downloads", "التحميلات")
+    val download get() = t("Download", "تحميل")
+    val downloadQueued get() = t("Waiting…", "في الانتظار…")
+    fun downloading(p: Int) = t("Downloading $p%", "جاري التحميل $p%")
+    val downloadingNoSize get() = t("Downloading…", "جاري التحميل…")
+    val downloaded get() = t("Downloaded · plays without internet", "تم التحميل · يشتغل من غير نت")
+    val downloadPaused get() = t("Paused", "متوقف مؤقتًا")
+    val downloadFailed get() = t("Download failed", "فشل التحميل")
+    val pause get() = t("Pause", "إيقاف مؤقت")
+    val resumeDownload get() = t("Resume", "كمّل")
+    val retryDownload get() = t("Try again", "جرّب تاني")
+    val downloadsEmpty get() = t("No downloads yet", "مفيش تحميلات لسه")
+    val downloadsEmptyHint get() = t(
+        "Click the download button on any movie or episode to watch it without internet.",
+        "دوس على زرار التحميل في أي فيلم أو حلقة عشان تتفرج عليها من غير نت.",
+    )
+    fun downloadsSummary(n: Int, size: String) = t("$n items · $size", "$n عنصر · $size")
+    val downloadFolder get() = t("Download folder", "فولدر التحميلات")
+    val change get() = t("Change", "تغيير")
+    val deleteDownloadQ get() = t("Delete the downloaded file?", "حذف الملف المحمّل؟")
+    val downloadSeason get() = t("Download season", "تحميل الموسم")
+
+    // Subtitles online
+    val searchSubtitles get() = t("Search subtitles online…", "دوّر على ترجمة أونلاين…")
+    val onlineSubtitles get() = t("Online subtitles (OpenSubtitles)", "ترجمة أونلاين (OpenSubtitles)")
+    val subtitleSize get() = t("Subtitle size", "حجم الترجمة")
+    val sizeSmall get() = t("Small", "صغير")
+    val sizeNormal get() = t("Normal", "عادي")
+    val sizeLarge get() = t("Large", "كبير")
+    val sizeXLarge get() = t("Very large", "كبير جدًا")
+    val searchLanguages get() = t("Search in", "دوّر بلغة")
+    val osKey get() = "OpenSubtitles API key"
+    val osUser get() = t("OpenSubtitles username (optional)", "اسم المستخدم في OpenSubtitles (اختياري)")
+    val osPass get() = t("Password (optional)", "كلمة المرور (اختياري)")
+    val osHint get() = t(
+        "Free key from opensubtitles.com/consumers. Without an account: 5 downloads a day; with a free account: 20.",
+        "مفتاح مجاني من opensubtitles.com/consumers. من غير حساب: 5 تحميلات في اليوم، وبحساب مجاني: 20.",
+    )
+    val osNoKey get() = t("Add an OpenSubtitles API key in Settings first.", "حط مفتاح OpenSubtitles في الإعدادات الأول.")
+    val osBadKey get() = t("The OpenSubtitles key isn't accepted.", "مفتاح OpenSubtitles مش مقبول.")
+    val osLoginFailed get() = t("OpenSubtitles login failed. Check the username and password.", "تسجيل الدخول في OpenSubtitles فشل. راجع الاسم والباسورد.")
+    val osLimit get() = t("Today's download limit is used up. Try tomorrow, or add a free account in Settings.", "خلصت تحميلات النهارده. جرّب بكرة، أو ضيف حساب مجاني في الإعدادات.")
+    val osNetwork get() = t("Couldn't reach OpenSubtitles.", "مش قادر يوصل لـ OpenSubtitles.")
+    val searching get() = t("Searching…", "بيدوّر…")
+    val subtitleLoaded get() = t("Subtitle on", "الترجمة اشتغلت")
+    val savedSubtitlesTitle get() = t("Downloaded subtitles", "ترجمات محمّلة")
+
+    // Sync
+    val sync get() = t("Sync & account", "المزامنة والحساب")
+    val syncOff get() = t(
+        "Sync isn't set up in this build (the GOOGLE_SERVICES_JSON secret is missing).",
+        "المزامنة مش متظبطة في النسخة دي (السر GOOGLE_SERVICES_JSON ناقص).",
+    )
+    val syncHint get() = t(
+        "Favorites, continue watching and watched marks stay the same as on your phone and TV.",
+        "المفضلة وكمّل المشاهدة وعلامات اتشافت بتبقى نفسها زي الموبايل والتلفزيون.",
+    )
+    val signInGoogle get() = t("Sign in with Google", "تسجيل الدخول بجوجل")
+    val signInBrowser get() = t("Finish signing in in the browser that opened…", "كمّل تسجيل الدخول في المتصفح اللي اتفتح…")
+    val linkPhone get() = t("Link with my phone", "اربط بالموبايل")
+    fun linkCode(code: String) = t(
+        "On your phone (signed in with Google): Settings → Link a TV, and enter this code: $code",
+        "من موبايلك (وإنت مسجّل بجوجل): الإعدادات ← ربط تي في، واكتب الكود ده: $code",
+    )
+    fun signedInAs(who: String) = t("Signed in as $who", "مسجّل دخول باسم $who")
+    val linkedToPhone get() = t("Linked to your phone's account", "مربوط بحساب الموبايل")
+    val signOut get() = t("Sign out", "تسجيل الخروج")
+    val syncNow get() = t("Sync now", "زامن دلوقتي")
+    fun lastSync(text: String) = t("Last sync $text", "آخر مزامنة $text")
+    val googleNotSetUp get() = t(
+        "Google sign-in in the browser needs the GOOGLE_DESKTOP_CLIENT_ID secret; linking with the phone works now.",
+        "تسجيل الدخول بجوجل من المتصفح محتاج السر GOOGLE_DESKTOP_CLIENT_ID؛ الربط بالموبايل شغّال دلوقتي.",
+    )
+
     // Errors
     fun errForbidden(code: Int) = t(
         "The server refused access (code $code). Check the subscription with your provider.",

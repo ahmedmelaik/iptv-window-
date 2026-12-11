@@ -18,13 +18,18 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -43,6 +48,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.badboda.iptv.BuildInfo
 import com.badboda.iptv.data.Core
 import com.badboda.iptv.data.Language
@@ -107,6 +113,8 @@ fun SettingsScreen(model: AppModel) {
                 PrimaryButton(S.addPlaylist, { model.open(Route.EditSource(null)) }, icon = Icons.Rounded.Add)
             }
 
+            SyncCard()
+
             Card(S.appearance) {
                 Text(S.theme, style = MaterialTheme.typography.labelLarge)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -132,6 +140,58 @@ fun SettingsScreen(model: AppModel) {
 
             Card(S.playback) {
                 SwitchRow(S.openLastChannel, settings.openLastChannel) { on -> Store.settings { it.copy(openLastChannel = on) } }
+            }
+
+            Card(S.downloads) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(S.downloadFolder, style = MaterialTheme.typography.labelLarge)
+                        Text(com.badboda.iptv.data.Downloads.root().absolutePath, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    SoftButton(S.change, {
+                        pickFolder(com.badboda.iptv.data.Downloads.root())?.let { dir -> Store.settings { it.copy(downloadDir = dir) } }
+                    }, icon = Icons.Rounded.Edit)
+                    Spacer(Modifier.width(8.dp))
+                    SoftButton(null, { openFolder(com.badboda.iptv.data.Downloads.root()) }, icon = Icons.Rounded.FolderOpen)
+                }
+            }
+
+            Card(S.onlineSubtitles) {
+                var key by remember { mutableStateOf(settings.openSubtitlesKey) }
+                var user by remember { mutableStateOf(settings.openSubtitlesUser) }
+                var pass by remember { mutableStateOf(settings.openSubtitlesPass) }
+                var saved by remember { mutableStateOf(false) }
+                val on = com.badboda.iptv.data.Subtitles.enabled
+                Text(S.osHint, style = MaterialTheme.typography.bodySmall, color = if (on) WatchedGreen else MaterialTheme.colorScheme.onSurfaceVariant)
+                AppTextField(key, { key = it; saved = false }, S.osKey, Modifier.fillMaxWidth(), password = true)
+                Row {
+                    AppTextField(user, { user = it; saved = false }, S.osUser, Modifier.weight(1f))
+                    Spacer(Modifier.width(10.dp))
+                    AppTextField(pass, { pass = it; saved = false }, S.osPass, Modifier.weight(1f), password = true)
+                }
+                PrimaryButton(if (saved) S.saved else S.save, {
+                    Store.settings { it.copy(openSubtitlesKey = key.trim(), openSubtitlesUser = user.trim(), openSubtitlesPass = pass) }
+                    com.badboda.iptv.data.Subtitles.resetLogin()
+                    saved = true
+                })
+                Text(S.searchLanguages, style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    com.badboda.iptv.data.Subtitles.languages.forEach { code ->
+                        val sel = code in settings.subtitleLanguages
+                        Pill(com.badboda.iptv.data.Subtitles.languageLabel(code), sel, {
+                            Store.settings {
+                                val list = if (sel) it.subtitleLanguages - code else it.subtitleLanguages + code
+                                it.copy(subtitleLanguages = list.ifEmpty { listOf(code) })
+                            }
+                        })
+                    }
+                }
+                Text(S.subtitleSize, style = MaterialTheme.typography.labelLarge)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf(75 to S.sizeSmall, 100 to S.sizeNormal, 140 to S.sizeLarge, 180 to S.sizeXLarge).forEach { (v, label) ->
+                        Pill(label, settings.subtitleScale == v, { Store.settings { it.copy(subtitleScale = v) } })
+                    }
+                }
             }
 
             Card(S.tmdbTitle) {
@@ -209,4 +269,63 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
             colors = SwitchDefaults.colors(checkedTrackColor = Accent, checkedThumbColor = Color.White),
         )
     }
+}
+
+@Composable
+private fun SyncCard() {
+    val sync by com.badboda.iptv.data.CloudSync.state.collectAsState()
+    Card(S.sync) {
+        if (!com.badboda.iptv.data.CloudSync.enabled) {
+            Text(S.syncOff, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            return@Card
+        }
+        Text(S.syncHint, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (sync.signedIn) {
+            Text(
+                if (sync.linkedDevice) S.linkedToPhone else S.signedInAs(sync.who),
+                color = WatchedGreen, fontWeight = FontWeight.Bold,
+            )
+            if (sync.lastSync > 0) Text(S.lastSync(ago(sync.lastSync)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SoftButton(S.syncNow, { com.badboda.iptv.data.CloudSync.syncNow() }, icon = Icons.Rounded.Refresh)
+                SoftButton(S.signOut, { com.badboda.iptv.data.CloudSync.signOut() }, icon = Icons.AutoMirrored.Rounded.Logout)
+            }
+        } else {
+            val code = sync.pairingCode
+            if (code != null) {
+                Text(S.linkCode(""), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    code.chunked(3).joinToString(" "),
+                    style = MaterialTheme.typography.displaySmall,
+                    color = Accent,
+                    fontWeight = FontWeight.Bold,
+                    letterSpacing = 6.sp,
+                )
+                SoftButton(S.cancel, { com.badboda.iptv.data.CloudSync.stopPairing() })
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                    if (com.badboda.iptv.data.CloudSync.googleEnabled) {
+                        PrimaryButton(S.signInGoogle, { com.badboda.iptv.data.CloudSync.signInWithGoogle() }, icon = Icons.Rounded.AccountCircle, enabled = !sync.busy)
+                    }
+                    SoftButton(S.linkPhone, { com.badboda.iptv.data.CloudSync.startPairing() }, icon = Icons.Rounded.PhoneAndroid)
+                    if (sync.busy) CircularProgressIndicator(Modifier.size(22.dp), color = Accent, strokeWidth = 2.dp)
+                }
+                if (sync.busy && com.badboda.iptv.data.CloudSync.googleEnabled) {
+                    Text(S.signInBrowser, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (!com.badboda.iptv.data.CloudSync.googleEnabled) {
+                    Text(S.googleNotSetUp, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+        sync.error?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+    }
+}
+
+/** Windows' folder picker. */
+private fun pickFolder(start: java.io.File): String? {
+    val chooser = javax.swing.JFileChooser(start.takeIf { it.exists() } ?: start.parentFile)
+    chooser.fileSelectionMode = javax.swing.JFileChooser.DIRECTORIES_ONLY
+    chooser.dialogTitle = S.downloadFolder
+    return if (chooser.showOpenDialog(null) == javax.swing.JFileChooser.APPROVE_OPTION) chooser.selectedFile?.absolutePath else null
 }

@@ -99,7 +99,9 @@ import androidx.compose.ui.unit.sp
 import com.badboda.iptv.data.DEFAULT_USER_AGENT
 import com.badboda.iptv.data.Epg
 import com.badboda.iptv.data.ResumeEntry
+import com.badboda.iptv.data.Downloads
 import com.badboda.iptv.data.Store
+import com.badboda.iptv.data.Subtitles
 import com.badboda.iptv.ui.AppModel
 import com.badboda.iptv.ui.PlayItem
 import com.badboda.iptv.ui.PlayRequest
@@ -117,6 +119,10 @@ import java.awt.Toolkit
 import java.awt.image.BufferedImage
 
 private enum class Aspect { FIT, ZOOM, FILL }
+
+/** A downloaded copy plays from the disk; otherwise the stream. */
+private fun source(item: PlayItem): String =
+    if (item.live) item.url else Downloads.localFile(item.url)?.absolutePath ?: item.url
 
 private val hiddenCursor: PointerIcon by lazy {
     runCatching {
@@ -150,6 +156,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
     var numberTyped by remember { mutableStateOf("") }
     var countdown by remember { mutableIntStateOf(-1) }
     var retries by remember(index) { mutableIntStateOf(0) }
+    var subtitleSearch by remember { mutableStateOf(false) }
 
     fun show() {
         controls = true
@@ -193,7 +200,13 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
             item.live -> 0L
             else -> Store.value.resume[item.url]?.position ?: 0L
         }
-        vp.play(item.url, item.userAgent.ifBlank { DEFAULT_USER_AGENT }, start)
+        vp.play(
+            source(item),
+            item.userAgent.ifBlank { DEFAULT_USER_AGENT },
+            start,
+            subtitleScale = Store.value.settings.subtitleScale,
+            subtitleFile = if (item.live) null else Subtitles.saved(item.url).firstOrNull()?.path,
+        )
         if (item.live) item.key?.let { Store.addRecent(it) }
     }
     // Keep the position saved while watching.
@@ -231,7 +244,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
         if (item.live && (vp.error || vp.ended) && retries < 2) {
             delay(2500)
             retries++
-            vp.play(item.url, item.userAgent.ifBlank { DEFAULT_USER_AGENT }, 0)
+            vp.play(source(item), item.userAgent.ifBlank { DEFAULT_USER_AGENT }, 0)
         }
     }
     // Episode ended: count down to the next one.
@@ -268,9 +281,12 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
 
     val keyHandler: (KeyEvent) -> Boolean = handler@{ e ->
         if (e.type != KeyEventType.KeyDown) return@handler false
+        // Typing in the subtitle search box.
+        if (subtitleSearch && e.key != Key.Escape) return@handler false
         val live = currentItem.live
         when (e.key) {
             Key.Escape -> when {
+                subtitleSearch -> subtitleSearch = false
                 channelList -> channelList = false
                 model.fullscreen -> model.fullscreen = false
                 else -> close()
@@ -369,7 +385,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     PrimaryButton(S.retry, {
                         retries = 0
-                        vp.play(item.url, item.userAgent.ifBlank { DEFAULT_USER_AGENT }, if (item.live) 0 else vp.time)
+                        vp.play(source(item), item.userAgent.ifBlank { DEFAULT_USER_AGENT }, if (item.live) 0 else vp.time, Store.value.settings.subtitleScale)
                     }, icon = Icons.Rounded.Replay)
                     if (index < request.queue.lastIndex) SoftButton(S.next, { go(index + 1) }, icon = Icons.Rounded.SkipNext)
                     SoftButton(S.close, { close() }, icon = Icons.Rounded.Close)
@@ -403,6 +419,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
                     onChannels = { channelList = !channelList },
                     onFullscreen = { model.fullscreen = !model.fullscreen },
                     onMenu = { menuOpen = it; show() },
+                    onSearchSubtitles = { subtitleSearch = true; menuOpen = true },
                     onSeek = { vp.seekTo(it); show() },
                     modifier = Modifier.align(Alignment.BottomCenter),
                 )
@@ -417,6 +434,20 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
             modifier = Modifier.align(Alignment.CenterEnd),
         ) {
             ChannelPanel(request, index, onPick = { go(it); channelList = false }, onClose = { channelList = false })
+        }
+
+        if (subtitleSearch) {
+            SubtitleSearchPanel(
+                item = item,
+                onPicked = { path ->
+                    vp.loadSubtitle(path)
+                    toast = S.subtitleLoaded
+                    subtitleSearch = false
+                    menuOpen = false
+                },
+                onClose = { subtitleSearch = false; menuOpen = false },
+                modifier = Modifier.align(Alignment.CenterEnd),
+            )
         }
 
         if (numberTyped.isNotEmpty()) {
@@ -532,6 +563,7 @@ private fun BottomBar(
     onChannels: () -> Unit,
     onFullscreen: () -> Unit,
     onMenu: (Boolean) -> Unit,
+    onSearchSubtitles: () -> Unit,
     onSeek: (Long) -> Unit,
     modifier: Modifier,
 ) {
@@ -585,7 +617,7 @@ private fun BottomBar(
                     modifier = Modifier.width(130.dp),
                     colors = SliderDefaults.colors(thumbColor = Color.White, activeTrackColor = Accent, inactiveTrackColor = Color.White.copy(alpha = 0.25f)),
                 )
-                TracksMenu(vp, onMenu)
+                TracksMenu(vp, item, onMenu, onSearchSubtitles)
                 if (!item.live) SpeedMenu(speed, onSpeed, onMenu)
                 CircleButton(Icons.Rounded.AspectRatio, S.pictureSize, onAspect)
                 if (item.live) CircleButton(Icons.Rounded.ViewList, S.channelList, onChannels)
@@ -600,7 +632,7 @@ private fun BottomBar(
 }
 
 @Composable
-private fun TracksMenu(vp: VideoPlayer, onMenu: (Boolean) -> Unit) {
+private fun TracksMenu(vp: VideoPlayer, item: PlayItem, onMenu: (Boolean) -> Unit, onSearch: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         CircleButton(Icons.Rounded.Subtitles, "${S.audio} / ${S.subtitles}", { open = true; onMenu(true) })
@@ -628,6 +660,24 @@ private fun TracksMenu(vp: VideoPlayer, onMenu: (Boolean) -> Unit) {
                 DropdownMenuItem(
                     text = { Text((if (t.id == currentSub) "● " else "   ") + t.name) },
                     onClick = { vp.setSubtitleTrack(t.id); open = false; onMenu(false) },
+                )
+            }
+            if (!item.live) {
+                val saved = Subtitles.saved(item.url)
+                if (saved.isNotEmpty()) {
+                    HorizontalDivider()
+                    MenuHeader(S.savedSubtitlesTitle)
+                    saved.forEach { sub ->
+                        DropdownMenuItem(
+                            text = { Text("   ${sub.label} · ${java.io.File(sub.path).name.take(28)}") },
+                            onClick = { vp.loadSubtitle(sub.path); open = false; onMenu(false) },
+                        )
+                    }
+                }
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(S.searchSubtitles, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) },
+                    onClick = { open = false; onSearch() },
                 )
             }
         }

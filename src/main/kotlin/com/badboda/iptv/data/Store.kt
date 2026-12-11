@@ -35,6 +35,15 @@ data class Settings(
     val volume: Int = 100,
     val openLastChannel: Boolean = false,
     val lightEffects: Boolean = false,
+    /** Where downloads go (a folder per title inside); empty = Videos\Badboda IPTV. */
+    val downloadDir: String = "",
+    /** Subtitle size in percent (VLC's text scale). */
+    val subtitleScale: Int = 100,
+    val openSubtitlesKey: String = "",
+    val openSubtitlesUser: String = "",
+    val openSubtitlesPass: String = "",
+    /** Languages to search subtitles in. */
+    val subtitleLanguages: List<String> = listOf("ar", "en"),
 )
 
 /** Everything the app remembers, kept in one small JSON file. */
@@ -52,7 +61,14 @@ data class AppState(
     val settings: Settings = Settings(),
     /** TMDB title picked by hand: "movie:Title" / "tv:Title" → id (-1 = none). */
     val tmdbOverrides: Map<String, Int> = emptyMap(),
-) {
+    /** When each favorite / watched mark / removed position last changed here ("f:key", "w:url", "r:url"), for sync. */
+    val times: Map<String, Long> = emptyMap(),
+    /** Online subtitles saved per video url (newest first). */
+    val savedSubtitles: Map<String, List<SavedSubtitle>> = emptyMap(),
+)
+
+@Serializable
+data class SavedSubtitle(val path: String, val language: String, val label: String) {
     val active: Source? get() = sources.firstOrNull { it.id == activeId } ?: sources.firstOrNull()
 }
 
@@ -102,29 +118,103 @@ object Store {
 
     fun setActive(id: String) = edit { it.copy(activeId = id) }
 
-    fun toggleFavorite(key: String) = edit { s ->
-        s.copy(favorites = if (key in s.favorites) s.favorites - key else s.favorites + key)
+    fun toggleFavorite(key: String) {
+        val on = key !in value.favorites
+        val t = System.currentTimeMillis()
+        edit { s ->
+            s.copy(
+                favorites = if (on) s.favorites + key else s.favorites - key,
+                times = s.times + ("f:$key" to t),
+            )
+        }
+        CloudSync.favoriteChanged(key, on, t)
+    }
+
+    /** From another device: no sync push. */
+    internal fun applyFavorite(key: String, on: Boolean, t: Long) = edit { s ->
+        val has = key in s.favorites
+        s.copy(
+            favorites = when {
+                on && !has -> s.favorites + key
+                !on && has -> s.favorites - key
+                else -> s.favorites
+            },
+            times = s.times + ("f:$key" to t),
+        )
     }
 
     fun addRecent(key: String) = edit { s -> s.copy(recent = (listOf(key) + (s.recent - key)).take(20)) }
 
     fun settings(change: (Settings) -> Settings) = edit { it.copy(settings = change(it.settings)) }
 
-    fun savePosition(entry: ResumeEntry) = edit { s ->
+    fun savePosition(entry: ResumeEntry) {
         val done = entry.duration > 0 && entry.position > entry.duration * 0.92
-        if (done) {
-            s.copy(resume = s.resume - entry.url, watched = s.watched + entry.url)
-        } else if (entry.position < 15_000) {
-            s.copy(resume = s.resume - entry.url)
-        } else {
-            s.copy(resume = (s.resume + (entry.url to entry)).entries
-                .sortedByDescending { it.value.time }.take(200).associate { it.key to it.value })
+        val t = entry.time
+        when {
+            done -> {
+                val had = entry.url in value.resume
+                edit { s ->
+                    s.copy(
+                        resume = s.resume - entry.url,
+                        watched = s.watched + entry.url,
+                        times = s.times + ("w:${entry.url}" to t) + ("r:${entry.url}" to t),
+                    )
+                }
+                if (had) CloudSync.resumeRemoved(entry.url, t)
+                CloudSync.watchedChanged(entry.url, true, t)
+            }
+            entry.position < 15_000 -> {
+                if (entry.url in value.resume) removeResume(entry.url)
+            }
+            else -> {
+                edit { s ->
+                    s.copy(resume = (s.resume + (entry.url to entry)).entries
+                        .sortedByDescending { it.value.time }.take(200).associate { it.key to it.value })
+                }
+                CloudSync.resumeSaved(entry)
+            }
         }
     }
 
-    fun removeResume(url: String) = edit { it.copy(resume = it.resume - url) }
+    fun removeResume(url: String) {
+        val t = System.currentTimeMillis()
+        edit { it.copy(resume = it.resume - url, times = it.times + ("r:$url" to t)) }
+        CloudSync.resumeRemoved(url, t)
+    }
 
-    fun setWatched(url: String, on: Boolean) = edit { s ->
-        s.copy(watched = if (on) s.watched + url else s.watched - url, resume = if (on) s.resume - url else s.resume)
+    fun setWatched(url: String, on: Boolean) {
+        val t = System.currentTimeMillis()
+        val had = url in value.resume
+        edit { s ->
+            s.copy(
+                watched = if (on) s.watched + url else s.watched - url,
+                resume = if (on) s.resume - url else s.resume,
+                times = s.times + ("w:$url" to t),
+            )
+        }
+        CloudSync.watchedChanged(url, on, t)
+        if (on && had) CloudSync.resumeRemoved(url, t)
+    }
+
+    internal fun applyWatched(url: String, on: Boolean, t: Long) = edit { s ->
+        s.copy(watched = if (on) s.watched + url else s.watched - url, times = s.times + ("w:$url" to t))
+    }
+
+    internal fun applyResume(entry: ResumeEntry) = edit { s ->
+        s.copy(resume = (s.resume + (entry.url to entry)).entries
+            .sortedByDescending { it.value.time }.take(200).associate { it.key to it.value })
+    }
+
+    internal fun applyResumeRemoved(url: String, t: Long) = edit { s ->
+        s.copy(resume = s.resume - url, times = s.times + ("r:$url" to t))
+    }
+
+    /** When this url's position / removal last changed here. */
+    fun resumeTime(url: String): Long = maxOf(value.resume[url]?.time ?: 0L, value.times["r:$url"] ?: 0L)
+
+    fun saveSubtitle(url: String, sub: SavedSubtitle) = edit { s ->
+        val list = listOf(sub) + (s.savedSubtitles[url].orEmpty().filter { it.path != sub.path })
+        list.drop(4).forEach { runCatching { File(it.path).delete() } }
+        s.copy(savedSubtitles = s.savedSubtitles + (url to list.take(4)))
     }
 }
