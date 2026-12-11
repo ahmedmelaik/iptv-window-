@@ -34,7 +34,7 @@ jobs:
         shell: bash
         run: |
           curl -fsSL -o vlc.zip "https://download.videolan.org/pub/videolan/vlc/${VLC_VERSION}/win64/vlc-${VLC_VERSION}-win64.zip"
-          unzip -q vlc.zip -d vlc-raw
+          7z x -y -ovlc-raw vlc.zip > /dev/null
           SRC="vlc-raw/vlc-${VLC_VERSION}"
           mkdir -p vlc/windows
           cp "$SRC/libvlc.dll" "$SRC/libvlccore.dll" vlc/windows/
