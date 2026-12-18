@@ -84,6 +84,7 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASES_TOKEN: ${{ secrets.RELEASES_TOKEN }}
         run: |
           VERSION="${{ steps.files.outputs.version }}"
           TAG="v${VERSION}-build${GITHUB_RUN_NUMBER}"
@@ -91,6 +92,15 @@ jobs:
             --title "Badboda IPTV for Windows ${VERSION} (build ${GITHUB_RUN_NUMBER})" \
             --notes "$(printf 'نسخة ويندوز (64-bit).\n\n- **Setup.exe** أو **.msi**: تثبيت عادي.\n- **portable.zip**: فك الضغط وشغّل Badboda IPTV.exe من غير تثبيت.\n\nلو ويندوز طلع رسالة SmartScreen: More info ← Run anyway.')" \
             --target "$GITHUB_SHA"
+          # The public downloads page (the code repo can be private).
+          if [ -n "$RELEASES_TOKEN" ]; then
+            GH_TOKEN="$RELEASES_TOKEN" gh release create "windows-${TAG}" dist/* \
+              --repo ahmedmelaik/badboda-iptv-releases \
+              --title "Badboda IPTV for Windows ${VERSION}" \
+              --notes "$(printf 'نسخة ويندوز (64-bit).\n\n- **Setup.exe** أو **.msi**: تثبيت عادي.\n- **portable.zip**: فك الضغط وشغّل Badboda IPTV.exe من غير تثبيت.\n\nلو ويندوز طلع رسالة SmartScreen: More info ← Run anyway.')"
+          else
+            echo "::warning::RELEASES_TOKEN is not set: not published to badboda-iptv-releases"
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
