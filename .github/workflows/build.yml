@@ -69,7 +69,7 @@ jobs:
           ls -la dist
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Check on Windows: app starts and plays a video with the bundled VLC
+      - name: Check on Windows that the app starts and plays a video with the bundled VLC
         shell: pwsh
         run: |
           $exe = Get-ChildItem "build/compose/binaries/main/app/Bod TV - IPTV Player" -Filter "*.exe" | Select-Object -First 1
