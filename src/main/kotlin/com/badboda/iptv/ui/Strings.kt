@@ -31,7 +31,8 @@ private fun t(en: String, ar: String) = if (Lang.arabic) ar else en
 
 /** Every text in the app, in English and Arabic. */
 object S {
-    val appName get() = "Badboda IPTV"
+    val appName get() = "Bod TV - IPTV Player"
+    val shortName get() = "Bod TV"
     val home get() = t("Home", "الرئيسية")
     val live get() = t("Live TV", "قنوات مباشرة")
     val movies get() = t("Movies", "أفلام")
@@ -57,27 +58,27 @@ object S {
     val delete get() = t("Delete", "حذف")
     val cancel get() = t("Cancel", "إلغاء")
     fun deleteConfirm(name: String) = t("Delete “$name”?", "حذف «$name»؟")
-    val welcomeTitle get() = t("Welcome to Badboda IPTV", "أهلًا بك في Badboda IPTV")
+    val welcomeTitle get() = t("Welcome to Bod TV", "مرحبًا بك في Bod TV")
     val welcomeBody get() = t(
         "Add an Xtream Codes account or an M3U playlist to start.",
-        "أضف حساب Xtream Codes أو قائمة M3U عشان تبدأ.",
+        "أضف حساب Xtream Codes أو قائمة M3U للبدء.",
     )
     val disclaimer get() = t(
-        "Badboda IPTV is only a media player. It doesn't provide or include any channels or content.",
-        "Badboda IPTV مشغّل وسائط فقط، ولا يوفّر أو يحتوي على أي قنوات أو محتوى.",
+        "Bod TV is only a media player. It doesn't provide or include any channels or content.",
+        "Bod TV مشغّل وسائط فقط، ولا يوفّر أي قنوات أو محتوى ولا يحتوي عليها.",
     )
-    val loading get() = t("Loading playlist…", "جاري تحميل القائمة…")
+    val loading get() = t("Loading playlist…", "جارٍ تحميل القائمة…")
     val errorTitle get() = t("Couldn't load the playlist", "تعذّر تحميل القائمة")
     val retry get() = t("Retry", "إعادة المحاولة")
     val empty get() = t("Nothing here", "لا يوجد شيء هنا")
     val favoritesHint get() = t(
         "Click the heart on any channel, movie or series to add it here.",
-        "دوس على القلب في أي قناة أو فيلم أو مسلسل عشان يتضاف هنا.",
+        "انقر على القلب في أي قناة أو فيلم أو مسلسل لإضافته هنا.",
     )
     val xtream get() = "Xtream Codes"
     val m3u get() = t("M3U playlist", "قائمة M3U")
     val fieldName get() = t("Name", "الاسم")
-    val fieldServer get() = t("Server URL (http://host:port)", "رابط السيرفر (http://host:port)")
+    val fieldServer get() = t("Server URL (http://host:port)", "عنوان الخادم (http://host:port)")
     val fieldUser get() = t("Username", "اسم المستخدم")
     val fieldPass get() = t("Password", "كلمة المرور")
     val fieldM3u get() = t("M3U link or file", "رابط أو ملف M3U")
@@ -86,17 +87,17 @@ object S {
     val fieldUserAgent get() = t("User-Agent (optional)", "User-Agent (اختياري)")
     val liveFormat get() = t("Live stream format", "صيغة البث المباشر")
     val save get() = t("Save", "حفظ")
-    val checking get() = t("Checking…", "جاري التحقق…")
+    val checking get() = t("Checking…", "جارٍ التحقق…")
     val loginFailed get() = t(
         "Login failed. Check the server, username and password.",
-        "فشل تسجيل الدخول. راجع السيرفر واسم المستخدم وكلمة المرور.",
+        "فشل تسجيل الدخول. تحقّق من الخادم واسم المستخدم وكلمة المرور.",
     )
-    val fillFields get() = t("Fill in all the fields.", "املأ كل الخانات.")
+    val fillFields get() = t("Fill in all the fields.", "يُرجى ملء جميع الحقول.")
     fun season(n: Int) = t("Season $n", "الموسم $n")
     fun itemsCount(n: Int) = t("%,d items".format(n), "%,d عنصر".format(n))
-    val continueWatching get() = t("Continue watching", "كمّل المشاهدة")
+    val continueWatching get() = t("Continue watching", "متابعة المشاهدة")
     val recentChannels get() = t("Recent channels", "القنوات الأخيرة")
-    val recentlyAdded get() = t("Recently added", "اتضاف حديثًا")
+    val recentlyAdded get() = t("Recently added", "أُضيف حديثًا")
     val newMovies get() = t("New movies", "أفلام جديدة")
     val newSeries get() = t("New series", "مسلسلات جديدة")
     val viewAll get() = t("View all", "عرض الكل")
@@ -109,52 +110,52 @@ object S {
     val episodes get() = t("Episodes", "الحلقات")
     fun episodesCount(n: Int) = t("$n episodes", "$n حلقة")
     fun seasonsCount(n: Int) = t("$n seasons", "$n مواسم")
-    val watched get() = t("✓ Watched", "✓ اتشافت")
-    fun resumePercent(p: Int) = t("▶ Resume from $p%", "▶ كمّل من $p%")
-    val markWatched get() = t("Mark as watched", "علّم إنها اتشافت")
-    val markUnwatched get() = t("Mark as not watched", "شيل علامة اتشافت")
-    val removeFromContinue get() = t("Remove from Continue watching", "إزالة من كمّل المشاهدة")
+    val watched get() = t("✓ Watched", "✓ تمت المشاهدة")
+    fun resumePercent(p: Int) = t("▶ Resume from $p%", "▶ متابعة من $p%")
+    val markWatched get() = t("Mark as watched", "تعليم كمُشاهَد")
+    val markUnwatched get() = t("Mark as not watched", "إزالة علامة المشاهدة")
+    val removeFromContinue get() = t("Remove from Continue watching", "إزالة من متابعة المشاهدة")
     val badgeMovie get() = t("Movie", "فيلم")
     val badgeSeries get() = t("Series", "مسلسل")
     val badgeLive get() = t("Live", "مباشر")
-    val addFavorite get() = t("Add to favorites", "إضافة للمفضلة")
+    val addFavorite get() = t("Add to favorites", "إضافة إلى المفضلة")
     val removeFavorite get() = t("Remove from favorites", "إزالة من المفضلة")
     val sortDefault get() = t("Playlist order", "ترتيب المصدر")
     val sortNewest get() = t("Newest", "الأحدث")
     val sortAz get() = t("A–Z", "أ–ي")
-    val noResults get() = t("No results", "مفيش نتايج")
+    val noResults get() = t("No results", "لا توجد نتائج")
     val typeToSearch get() = t("Type at least 2 letters", "اكتب حرفين على الأقل")
 
     // Settings
     val appearance get() = t("Appearance", "الشكل")
-    val theme get() = t("Theme", "الثيم")
+    val theme get() = t("Theme", "السمة")
     val themeSystem get() = t("System", "حسب الجهاز")
     val themeLight get() = t("Light", "فاتح")
-    val themeDark get() = t("Dark", "غامق")
+    val themeDark get() = t("Dark", "داكن")
     val themeAmoled get() = t("AMOLED black", "أسود AMOLED")
     val language get() = t("Language", "اللغة")
     val langAuto get() = t("Automatic", "تلقائي")
-    val lightEffects get() = t("Light effects (faster on slow PCs)", "مؤثرات خفيفة (أسرع على الأجهزة الضعيفة)")
+    val lightEffects get() = t("Light effects (faster on slow PCs)", "تأثيرات خفيفة (أسرع على الأجهزة الضعيفة)")
     val playback get() = t("Playback", "التشغيل")
-    val openLastChannel get() = t("Open Live TV on the last channel", "افتح القنوات المباشرة على آخر قناة")
-    val tmdbTitle get() = t("Online movie & episode info (TMDB)", "بيانات الأفلام والحلقات أونلاين (TMDB)")
-    val tmdbOn get() = t("On: story, cast and pictures come from TMDB.", "مفعّل: القصة والممثلين والصور جاية من TMDB.")
+    val openLastChannel get() = t("Open Live TV on the last channel", "فتح القنوات المباشرة على آخر قناة")
+    val tmdbTitle get() = t("Online movie & episode info (TMDB)", "معلومات الأفلام والحلقات من الإنترنت (TMDB)")
+    val tmdbOn get() = t("On: story, cast and pictures come from TMDB.", "مفعّل: القصة والممثلون والصور من TMDB.")
     val tmdbOff get() = t(
         "Off: paste your TMDB API Read Access Token to turn it on.",
-        "مش مفعّل: الصق الـ API Read Access Token بتاع TMDB عشان يشتغل.",
+        "غير مفعّل: الصق رمز API Read Access Token من TMDB لتفعيله.",
     )
     val tmdbToken get() = "TMDB API Key / Read Access Token"
     val tmdbCredit get() = "This product uses the TMDB API but is not endorsed or certified by TMDB."
-    val saved get() = t("Saved", "اتحفظ")
+    val saved get() = t("Saved", "تم الحفظ")
     val about get() = t("About", "عن التطبيق")
-    fun version(v: String) = t("Version $v", "النسخة $v")
-    fun updatedAgo(text: String) = t("Updated $text", "اتحدّثت $text")
-    val justNow get() = t("just now", "دلوقتي")
-    fun minutesAgo(n: Long) = t("$n min ago", "من $n دقيقة")
-    fun hoursAgo(n: Long) = t("$n h ago", "من $n ساعة")
-    fun daysAgo(n: Long) = t("$n days ago", "من $n يوم")
-    val dataFolder get() = t("Data folder", "فولدر البيانات")
-    val openFolder get() = t("Open folder", "افتح الفولدر")
+    fun version(v: String) = t("Version $v", "الإصدار $v")
+    fun updatedAgo(text: String) = t("Updated $text", "آخر تحديث $text")
+    val justNow get() = t("just now", "الآن")
+    fun minutesAgo(n: Long) = t("$n min ago", "منذ $n دقيقة")
+    fun hoursAgo(n: Long) = t("$n h ago", "منذ $n ساعة")
+    fun daysAgo(n: Long) = t("$n days ago", "منذ $n يوم")
+    val dataFolder get() = t("Data folder", "مجلد البيانات")
+    val openFolder get() = t("Open folder", "فتح المجلد")
 
     // Player
     val audio get() = t("Audio", "الصوت")
@@ -167,133 +168,133 @@ object S {
     val sizeFill get() = t("Stretch", "ملء الشاشة")
     val channelList get() = t("Channels", "القنوات")
     val fullscreen get() = t("Full screen", "ملء الشاشة")
-    val exitFullscreen get() = t("Exit full screen", "خروج من ملء الشاشة")
+    val exitFullscreen get() = t("Exit full screen", "الخروج من ملء الشاشة")
     val mute get() = t("Mute", "كتم")
-    val nextEpisode get() = t("Next episode", "الحلقة الجاية")
+    val nextEpisode get() = t("Next episode", "الحلقة التالية")
     val previous get() = t("Previous", "السابق")
     val next get() = t("Next", "التالي")
-    fun nextEpisodeIn(sec: Int) = t("Next episode in $sec s", "الحلقة الجاية خلال $sec ثانية")
-    val playNow get() = t("Play now", "شغّل دلوقتي")
-    val buffering get() = t("Buffering…", "جاري التحميل…")
+    fun nextEpisodeIn(sec: Int) = t("Next episode in $sec s", "الحلقة التالية خلال $sec ثانية")
+    val playNow get() = t("Play now", "تشغيل الآن")
+    val buffering get() = t("Buffering…", "جارٍ التحميل…")
     fun playbackError(msg: String) = t("Playback error: $msg", "خطأ في التشغيل: $msg")
     val streamFailed get() = t(
         "The stream didn't open. The channel may be down, or the subscription is in use on another device.",
-        "البث مش راضي يفتح. ممكن القناة واقفة، أو الاشتراك شغّال على جهاز تاني.",
+        "تعذّر فتح البث. قد تكون القناة متوقفة، أو أن الاشتراك مستخدم على جهاز آخر.",
     )
     val vlcMissing get() = t(
         "The video engine (VLC) wasn't found. Reinstall the app, or install VLC media player (64-bit).",
-        "محرك الفيديو (VLC) مش موجود. ثبّت التطبيق تاني، أو نزّل VLC media player نسخة 64-bit.",
+        "لم يُعثر على محرك الفيديو (VLC). أعد تثبيت التطبيق، أو ثبّت VLC media player بإصدار 64-bit.",
     )
-    val nowOn get() = t("Now", "دلوقتي")
-    val nextOn get() = t("Next", "بعدها")
+    val nowOn get() = t("Now", "الآن")
+    val nextOn get() = t("Next", "التالي")
     val keysHelp get() = t(
         "Space: play/pause · ←/→: seek · ↑/↓: volume · PgUp/PgDn: channel · F: full screen · Esc: back",
-        "Space: تشغيل/إيقاف · ←/→: تقديم وتأخير · ↑/↓: الصوت · PgUp/PgDn: القناة · F: ملء الشاشة · Esc: رجوع",
+        "Space: تشغيل/إيقاف · ←/→: تقديم وإرجاع · ↑/↓: مستوى الصوت · PgUp/PgDn: القناة · F: ملء الشاشة · Esc: رجوع",
     )
 
-    val layoutStyle get() = t("Layout", "شكل التطبيق")
-    val layoutGlass get() = t("Floating glass", "زجاج طاير")
-    val layoutCinematic get() = t("Cinematic (Apple TV style)", "سينمائي (زي Apple TV)")
-    val myList get() = t("My list", "قايمتي")
+    val layoutStyle get() = t("Layout", "تخطيط الواجهة")
+    val layoutGlass get() = t("Floating glass", "زجاج عائم")
+    val layoutCinematic get() = t("Cinematic (Apple TV style)", "سينمائي (بأسلوب Apple TV)")
+    val myList get() = t("My list", "قائمتي")
     val trending get() = t("Trending", "الأكثر مشاهدة")
     val newOnes get() = t("New", "جديد")
     val watch get() = t("Watch", "مشاهدة")
     val details get() = t("Details", "التفاصيل")
-    val youMightLike get() = t("You might like", "ممكن يعجبك")
+    val youMightLike get() = t("You might like", "قد يعجبك")
     val newEpisodes get() = t("New series", "مسلسلات جديدة")
-    fun minutesLeft(n: Long) = t("$n min left", "باقي $n دقيقة")
+    fun minutesLeft(n: Long) = t("$n min left", "متبقٍّ $n دقيقة")
 
     // Downloads
-    val downloads get() = t("Downloads", "التحميلات")
-    val download get() = t("Download", "تحميل")
+    val downloads get() = t("Downloads", "التنزيلات")
+    val download get() = t("Download", "تنزيل")
     val downloadQueued get() = t("Waiting…", "في الانتظار…")
-    fun downloading(p: Int) = t("Downloading $p%", "جاري التحميل $p%")
-    val downloadingNoSize get() = t("Downloading…", "جاري التحميل…")
-    val downloaded get() = t("Downloaded · plays without internet", "تم التحميل · يشتغل من غير نت")
+    fun downloading(p: Int) = t("Downloading $p%", "جارٍ التنزيل $p%")
+    val downloadingNoSize get() = t("Downloading…", "جارٍ التنزيل…")
+    val downloaded get() = t("Downloaded · plays without internet", "تم التنزيل · يعمل دون إنترنت")
     val downloadPaused get() = t("Paused", "متوقف مؤقتًا")
-    val downloadFailed get() = t("Download failed", "فشل التحميل")
+    val downloadFailed get() = t("Download failed", "فشل التنزيل")
     val pause get() = t("Pause", "إيقاف مؤقت")
-    val resumeDownload get() = t("Resume", "كمّل")
-    val retryDownload get() = t("Try again", "جرّب تاني")
-    val downloadsEmpty get() = t("No downloads yet", "مفيش تحميلات لسه")
+    val resumeDownload get() = t("Resume", "استئناف")
+    val retryDownload get() = t("Try again", "إعادة المحاولة")
+    val downloadsEmpty get() = t("No downloads yet", "لا توجد تنزيلات بعد")
     val downloadsEmptyHint get() = t(
         "Click the download button on any movie or episode to watch it without internet.",
-        "دوس على زرار التحميل في أي فيلم أو حلقة عشان تتفرج عليها من غير نت.",
+        "انقر على زر التنزيل في أي فيلم أو حلقة لمشاهدتها دون إنترنت.",
     )
     fun downloadsSummary(n: Int, size: String) = t("$n items · $size", "$n عنصر · $size")
-    val downloadFolder get() = t("Download folder", "فولدر التحميلات")
+    val downloadFolder get() = t("Download folder", "مجلد التنزيلات")
     val change get() = t("Change", "تغيير")
-    val deleteDownloadQ get() = t("Delete the downloaded file?", "حذف الملف المحمّل؟")
-    val downloadSeason get() = t("Download season", "تحميل الموسم")
+    val deleteDownloadQ get() = t("Delete the downloaded file?", "حذف الملف الذي تم تنزيله؟")
+    val downloadSeason get() = t("Download season", "تنزيل الموسم")
 
     // Subtitles online
-    val searchSubtitles get() = t("Search subtitles online…", "دوّر على ترجمة أونلاين…")
-    val onlineSubtitles get() = t("Online subtitles (OpenSubtitles)", "ترجمة أونلاين (OpenSubtitles)")
+    val searchSubtitles get() = t("Search subtitles online…", "البحث عن ترجمة عبر الإنترنت…")
+    val onlineSubtitles get() = t("Online subtitles (OpenSubtitles)", "ترجمات عبر الإنترنت (OpenSubtitles)")
     val subtitleSize get() = t("Subtitle size", "حجم الترجمة")
     val sizeSmall get() = t("Small", "صغير")
     val sizeNormal get() = t("Normal", "عادي")
     val sizeLarge get() = t("Large", "كبير")
     val sizeXLarge get() = t("Very large", "كبير جدًا")
-    val searchLanguages get() = t("Search in", "دوّر بلغة")
+    val searchLanguages get() = t("Search in", "البحث بلغة")
     val osKey get() = "OpenSubtitles API key"
     val osUser get() = t("OpenSubtitles username (optional)", "اسم المستخدم في OpenSubtitles (اختياري)")
     val osPass get() = t("Password (optional)", "كلمة المرور (اختياري)")
     val osHint get() = t(
         "Free key from opensubtitles.com/consumers. Without an account: 5 downloads a day; with a free account: 20.",
-        "مفتاح مجاني من opensubtitles.com/consumers. من غير حساب: 5 تحميلات في اليوم، وبحساب مجاني: 20.",
+        "مفتاح مجاني من opensubtitles.com/consumers. دون حساب: 5 تنزيلات يوميًا، وبحساب مجاني: 20.",
     )
-    val osNoKey get() = t("Add an OpenSubtitles API key in Settings first.", "حط مفتاح OpenSubtitles في الإعدادات الأول.")
-    val osBadKey get() = t("The OpenSubtitles key isn't accepted.", "مفتاح OpenSubtitles مش مقبول.")
-    val osLoginFailed get() = t("OpenSubtitles login failed. Check the username and password.", "تسجيل الدخول في OpenSubtitles فشل. راجع الاسم والباسورد.")
-    val osLimit get() = t("Today's download limit is used up. Try tomorrow, or add a free account in Settings.", "خلصت تحميلات النهارده. جرّب بكرة، أو ضيف حساب مجاني في الإعدادات.")
-    val osNetwork get() = t("Couldn't reach OpenSubtitles.", "مش قادر يوصل لـ OpenSubtitles.")
-    val searching get() = t("Searching…", "بيدوّر…")
-    val subtitleLoaded get() = t("Subtitle on", "الترجمة اشتغلت")
-    val savedSubtitlesTitle get() = t("Downloaded subtitles", "ترجمات محمّلة")
+    val osNoKey get() = t("Add an OpenSubtitles API key in Settings first.", "أضف مفتاح OpenSubtitles في الإعدادات أولًا.")
+    val osBadKey get() = t("The OpenSubtitles key isn't accepted.", "مفتاح OpenSubtitles غير مقبول.")
+    val osLoginFailed get() = t("OpenSubtitles login failed. Check the username and password.", "فشل تسجيل الدخول إلى OpenSubtitles. تحقّق من اسم المستخدم وكلمة المرور.")
+    val osLimit get() = t("Today's download limit is used up. Try tomorrow, or add a free account in Settings.", "استُنفد حد التنزيلات اليومي. حاول غدًا، أو أضف حسابًا مجانيًا في الإعدادات.")
+    val osNetwork get() = t("Couldn't reach OpenSubtitles.", "تعذّر الاتصال بـ OpenSubtitles.")
+    val searching get() = t("Searching…", "جارٍ البحث…")
+    val subtitleLoaded get() = t("Subtitle on", "تم تفعيل الترجمة")
+    val savedSubtitlesTitle get() = t("Downloaded subtitles", "ترجمات تم تنزيلها")
 
     // Sync
     val sync get() = t("Sync & account", "المزامنة والحساب")
     val syncOff get() = t(
         "Sync isn't set up in this build (the GOOGLE_SERVICES_JSON secret is missing).",
-        "المزامنة مش متظبطة في النسخة دي (السر GOOGLE_SERVICES_JSON ناقص).",
+        "المزامنة غير مُعدّة في هذا الإصدار (السر GOOGLE_SERVICES_JSON مفقود).",
     )
     val syncHint get() = t(
         "Favorites, continue watching and watched marks stay the same as on your phone and TV.",
-        "المفضلة وكمّل المشاهدة وعلامات اتشافت بتبقى نفسها زي الموبايل والتلفزيون.",
+        "تبقى المفضلة ومتابعة المشاهدة وعلامات المشاهدة متطابقة مع هاتفك وتلفازك.",
     )
-    val signInGoogle get() = t("Sign in with Google", "تسجيل الدخول بجوجل")
-    val signInBrowser get() = t("Finish signing in in the browser that opened…", "كمّل تسجيل الدخول في المتصفح اللي اتفتح…")
-    val linkPhone get() = t("Link with my phone", "اربط بالموبايل")
+    val signInGoogle get() = t("Sign in with Google", "تسجيل الدخول باستخدام Google")
+    val signInBrowser get() = t("Finish signing in in the browser that opened…", "أكمل تسجيل الدخول في المتصفح الذي فُتح…")
+    val linkPhone get() = t("Link with my phone", "الربط بالهاتف")
     fun linkCode(code: String) = t(
         "On your phone (signed in with Google): Settings → Link a TV, and enter this code: $code",
-        "من موبايلك (وإنت مسجّل بجوجل): الإعدادات ← ربط تي في، واكتب الكود ده: $code",
+        "من هاتفك (مع تسجيل الدخول بحساب Google): الإعدادات ← ربط تلفاز، ثم أدخل هذا الرمز: $code",
     )
-    fun signedInAs(who: String) = t("Signed in as $who", "مسجّل دخول باسم $who")
-    val linkedToPhone get() = t("Linked to your phone's account", "مربوط بحساب الموبايل")
+    fun signedInAs(who: String) = t("Signed in as $who", "تم تسجيل الدخول باسم $who")
+    val linkedToPhone get() = t("Linked to your phone's account", "مرتبط بحساب الهاتف")
     val signOut get() = t("Sign out", "تسجيل الخروج")
-    val syncNow get() = t("Sync now", "زامن دلوقتي")
+    val syncNow get() = t("Sync now", "مزامنة الآن")
     fun lastSync(text: String) = t("Last sync $text", "آخر مزامنة $text")
     val googleNotSetUp get() = t(
         "Google sign-in in the browser needs the GOOGLE_DESKTOP_CLIENT_ID secret; linking with the phone works now.",
-        "تسجيل الدخول بجوجل من المتصفح محتاج السر GOOGLE_DESKTOP_CLIENT_ID؛ الربط بالموبايل شغّال دلوقتي.",
+        "يتطلب تسجيل الدخول باستخدام Google من المتصفح السر GOOGLE_DESKTOP_CLIENT_ID؛ أما الربط بالهاتف فيعمل الآن.",
     )
 
     // Errors
     fun errForbidden(code: Int) = t(
         "The server refused access (code $code). Check the subscription with your provider.",
-        "السيرفر منع الدخول (كود $code). راجع الاشتراك مع مزود الخدمة.",
+        "رفض الخادم الوصول (الرمز $code). تحقّق من الاشتراك مع مزوّد الخدمة.",
     )
-    val errNotFound get() = t("The server address looks wrong. Check the server URL.", "عنوان السيرفر شكله غلط. راجع رابط السيرفر.")
+    val errNotFound get() = t("The server address looks wrong. Check the server URL.", "يبدو أن عنوان الخادم غير صحيح. تحقّق من عنوان الخادم.")
     fun errBlocked(code: Int) = t(
         "The server refused the request (code $code). The subscription may be blocked for a while, expired, or in use on its maximum number of devices.",
-        "السيرفر رفض الطلب (كود $code). غالبًا الاشتراك محظور مؤقتًا، أو منتهي، أو شغّال على أقصى عدد أجهزة. استنى شوية أو كلّم مزود الخدمة.",
+        "رفض الخادم الطلب (الرمز $code). قد يكون الاشتراك محظورًا مؤقتًا، أو منتهيًا، أو مستخدمًا على الحد الأقصى من الأجهزة. انتظر قليلًا أو تواصل مع مزوّد الخدمة.",
     )
-    fun errServer(code: Int) = t("The server has a problem right now (code $code). Try later.", "السيرفر فيه مشكلة دلوقتي (كود $code). جرّب بعدين.")
-    fun errHttp(code: Int) = t("The server answered with an error (code $code).", "السيرفر رد بخطأ (كود $code).")
-    val errNoHost get() = t("Can't find the server. Check the URL and the internet.", "مش لاقي السيرفر. راجع الرابط والنت.")
-    val errTimeout get() = t("The server isn't answering. Try again in a bit.", "السيرفر مش بيرد. جرّب كمان شوية.")
-    val errConnect get() = t("Can't connect to the server. Check the URL and port.", "مش قادر يتصل بالسيرفر. راجع الرابط ورقم البورت.")
-    val errSsl get() = t("The secure connection failed. Try http:// instead of https://.", "الاتصال الآمن فشل. جرّب http:// بدل https://.")
+    fun errServer(code: Int) = t("The server has a problem right now (code $code). Try later.", "يواجه الخادم مشكلة حاليًا (الرمز $code). حاول لاحقًا.")
+    fun errHttp(code: Int) = t("The server answered with an error (code $code).", "ردّ الخادم بخطأ (الرمز $code).")
+    val errNoHost get() = t("Can't find the server. Check the URL and the internet.", "تعذّر العثور على الخادم. تحقّق من العنوان والاتصال بالإنترنت.")
+    val errTimeout get() = t("The server isn't answering. Try again in a bit.", "الخادم لا يستجيب. حاول مرة أخرى بعد قليل.")
+    val errConnect get() = t("Can't connect to the server. Check the URL and port.", "تعذّر الاتصال بالخادم. تحقّق من العنوان ورقم المنفذ.")
+    val errSsl get() = t("The secure connection failed. Try http:// instead of https://.", "فشل الاتصال الآمن. جرّب http:// بدلًا من https://.")
 }
 
 /** Turns a network / server failure into a sentence the user can act on (instead of "HTTP 469"). */

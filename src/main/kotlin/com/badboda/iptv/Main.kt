@@ -36,11 +36,14 @@ import com.badboda.iptv.player.VlcEngine
 import com.badboda.iptv.ui.AppModel
 import com.badboda.iptv.ui.BadbodaApp
 import com.badboda.iptv.ui.Lang
+import com.badboda.iptv.ui.S
 import com.badboda.iptv.ui.theme.BadbodaTheme
 import okio.Path.Companion.toOkioPath
 import java.io.File
 
-fun main() {
+fun main(args: Array<String>) {
+    // "--play <file or url>": opens the player on it at start (used by the CI check on Windows).
+    val playOnStart = args.indexOf("--play").takeIf { it >= 0 }?.let { args.getOrNull(it + 1) }
     Lang.apply(Store.value.settings.language)
     VlcEngine.warmUp()
     com.badboda.iptv.data.CloudSync.init()
@@ -53,6 +56,19 @@ fun main() {
         val scope = rememberCoroutineScope()
         val model = remember { AppModel(scope) }
 
+        if (playOnStart != null) {
+            LaunchedEffect(Unit) {
+                model.playUrl(File(playOnStart).name, playOnStart, null, 0L)
+                // Leave a note of what the player saw, for the CI log.
+                kotlinx.coroutines.delay(10_000)
+                runCatching {
+                    File(Core.dir, "selftest.txt").writeText(
+                        "player=${com.badboda.iptv.player.VideoPlayer.current} vlcFailure=${VlcEngine.failure}\n",
+                    )
+                }
+            }
+        }
+
         LaunchedEffect(model.fullscreen) {
             windowState.placement = if (model.fullscreen) WindowPlacement.Fullscreen else WindowPlacement.Floating
         }
@@ -60,10 +76,11 @@ fun main() {
         Window(
             onCloseRequest = {
                 model.player = null
+                Store.flush()
                 exitApplication()
             },
             state = windowState,
-            title = "Badboda IPTV",
+            title = S.appName,
             icon = painterResource("icon.png"),
             onPreviewKeyEvent = { e ->
                 val player = model.playerKeys

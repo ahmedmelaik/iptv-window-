@@ -1,6 +1,6 @@
-# Badboda IPTV for Windows
+# Bod TV - IPTV Player for Windows
 
-The Windows version of [Badboda IPTV](https://github.com/ahmedmelaik/badboda-Iptv): an IPTV player for
+The Windows version of Bod TV (formerly Badboda IPTV): an IPTV player for
 Xtream Codes accounts and M3U playlists, with the same look as the Android app
 (dark "Afterglow" glass theme, light neumorphic theme, AMOLED black; Ubuntu + Noto Kufi Arabic fonts; Arabic and English).
 
@@ -8,8 +8,8 @@ Xtream Codes accounts and M3U playlists, with the same look as the Android app
 
 Open **Releases** and take the newest build:
 
-- `Badboda-IPTV-x.y.z-setup.exe` or `.msi`: normal install (Start menu + desktop shortcut).
-- `Badboda-IPTV-x.y.z-portable.zip`: unzip and run `Badboda IPTV.exe`, no install.
+- `Bod-TV-x.y.z-setup.exe` or `.msi`: normal install (Start menu + desktop shortcut).
+- `Bod-TV-x.y.z-portable.zip`: unzip and run `Bod TV - IPTV Player.exe`, no install.
 
 The app is not signed yet, so Windows SmartScreen may warn: *More info → Run anyway*.
 
@@ -39,7 +39,7 @@ on every push to `main`. Pushing any other branch runs `screenshots.yml`.
 
 The optional `TMDB_TOKEN` repository secret builds in a TMDB token for movie / episode info.
 
-Data (playlists, favorites, positions, settings) lives in `%APPDATA%\Badboda IPTV`.
+Data (playlists, favorites, positions, settings) lives in `%APPDATA%\Bod TV` (moved there automatically from the old `Badboda IPTV` folder).
 
-Badboda IPTV is only a media player. It doesn't provide or include any channels or content.
+Bod TV is only a media player. It doesn't provide or include any channels or content.
 VLC is © VideoLAN and is distributed under the GPL / LGPL (see `VLC-COPYING.txt` in the app folder).

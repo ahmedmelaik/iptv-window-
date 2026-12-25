@@ -157,13 +157,27 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
     var countdown by remember { mutableIntStateOf(-1) }
     var retries by remember(index) { mutableIntStateOf(0) }
     var subtitleSearch by remember { mutableStateOf(false) }
+    // New video frames are counted on VLC's thread; this picks them up once per screen frame.
+    var frameTick by remember { mutableLongStateOf(0L) }
+    LaunchedEffect(vp) {
+        var last = -1L
+        while (true) {
+            androidx.compose.runtime.withFrameNanos { }
+            val f = vp.framesRendered()
+            if (f != last) {
+                last = f
+                frameTick = f
+            }
+        }
+    }
 
     fun show() {
         controls = true
         poke = System.currentTimeMillis()
     }
 
-    fun savePosition(of: PlayItem = currentItem) {
+    /** [final]: leaving this video (also sent to the cloud right away, not only every minute). */
+    fun savePosition(of: PlayItem = currentItem, final: Boolean = false) {
         if (of.live) return
         val len = vp.length
         if (len <= 0) return
@@ -176,19 +190,20 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
                 duration = len,
                 time = System.currentTimeMillis(),
             ),
+            final = final,
         )
     }
 
     fun go(to: Int) {
         if (to !in request.queue.indices || to == index) return
-        savePosition()
+        savePosition(final = true)
         countdown = -1
         index = to
         show()
     }
 
     fun close() {
-        savePosition()
+        savePosition(final = true)
         model.fullscreen = false
         model.player = null
     }
@@ -317,6 +332,8 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
         model.playerKeys = keyHandler
         onDispose {
             model.playerKeys = null
+            // Also when the window is closed with a video open.
+            runCatching { savePosition(final = true) }
             vp.release()
         }
     }
@@ -346,7 +363,7 @@ fun PlayerScreen(model: AppModel, request: PlayRequest) {
                 )
             },
         ) {
-            @Suppress("UNUSED_VARIABLE") val tick = vp.frameCount
+            @Suppress("UNUSED_VARIABLE") val tick = frameTick
             val img = vp.frame() ?: return@Canvas
             val sw = (vp.visibleWidth.takeIf { it > 0 } ?: img.width).toFloat()
             val sh = (vp.visibleHeight.takeIf { it > 0 } ?: img.height).toFloat()

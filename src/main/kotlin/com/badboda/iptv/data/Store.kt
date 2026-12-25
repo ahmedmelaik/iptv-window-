@@ -40,7 +40,7 @@ data class Settings(
     val volume: Int = 100,
     val openLastChannel: Boolean = false,
     val lightEffects: Boolean = false,
-    /** Where downloads go (a folder per title inside); empty = Videos\Badboda IPTV. */
+    /** Where downloads go (a folder per title inside); empty = Videos\Bod TV. */
     val downloadDir: String = "",
     /** Subtitle size in percent (VLC's text scale). */
     val subtitleScale: Int = 100,
@@ -94,6 +94,11 @@ object Store {
         writer.execute {
             runCatching { file.writeTextSafely(Core.json.encodeToString(AppState.serializer(), snapshot)) }
         }
+    }
+
+    /** Waits (briefly) for the last change to reach the disk; called when the app closes. */
+    fun flush() {
+        runCatching { writer.submit {}.get(3, java.util.concurrent.TimeUnit.SECONDS) }
     }
 
     /** Saves (or updates) a playlist and makes it active; returns it with its stable id. */
@@ -152,7 +157,8 @@ object Store {
 
     fun settings(change: (Settings) -> Settings) = edit { it.copy(settings = change(it.settings)) }
 
-    fun savePosition(entry: ResumeEntry) {
+    /** [final]: the viewer left the video, so the cloud gets it now (else at most once a minute). */
+    fun savePosition(entry: ResumeEntry, final: Boolean = false) {
         val done = entry.duration > 0 && entry.position > entry.duration * 0.92
         val t = entry.time
         when {
@@ -176,7 +182,7 @@ object Store {
                     s.copy(resume = (s.resume + (entry.url to entry)).entries
                         .sortedByDescending { it.value.time }.take(200).associate { it.key to it.value })
                 }
-                CloudSync.resumeSaved(entry)
+                CloudSync.resumeSaved(entry, force = final)
             }
         }
     }

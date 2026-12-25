@@ -171,7 +171,7 @@ private fun CinematicNav(model: AppModel, onHero: Boolean, modifier: Modifier = 
         Row(Modifier.navGlass().padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Image(painterResource("icon.png"), null, modifier = Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)))
             Spacer(Modifier.width(10.dp))
-            Text("Badboda", color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
+            Text(S.shortName, color = text, fontWeight = FontWeight.Bold, fontSize = 17.sp)
         }
         Row(Modifier.navGlass().padding(5.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             listOf(

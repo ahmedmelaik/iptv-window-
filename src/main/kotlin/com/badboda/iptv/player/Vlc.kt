@@ -82,8 +82,9 @@ class VideoPlayer(factory: MediaPlayerFactory) {
     var bufferPercent by mutableFloatStateOf(0f)
     var videoWidth by mutableIntStateOf(0)
     var videoHeight by mutableIntStateOf(0)
-    /** Bumped for every new frame, so the video view redraws. */
-    var frameCount by mutableLongStateOf(0L)
+    /** Frames received from VLC (counted on its thread, read by the video view). */
+    private val frames = java.util.concurrent.atomic.AtomicLong()
+    fun framesRendered(): Long = frames.get()
     var tracksVersion by mutableIntStateOf(0)
 
     private val lock = Any()
@@ -125,12 +126,12 @@ class VideoPlayer(factory: MediaPlayerFactory) {
                 fresh = true
             }
         }
-        frameCount++
+        frames.incrementAndGet()
     }
 
     override fun toString(): String =
         "VideoPlayer(playing=$playing buffering=$buffering error=$error ended=$ended time=$time length=$length " +
-            "video=${videoWidth}x$videoHeight frames=$frameCount)"
+            "video=${videoWidth}x$videoHeight frames=${frames.get()})"
 
     init {
         current = this

@@ -44,7 +44,7 @@ data class Download(
 
 /**
  * Movies and episodes saved on the PC to watch without internet, a folder per title
- * (Videos\Badboda IPTV\<title>\…). Two at a time, pause / resume (continues where it stopped).
+ * (Videos\Bod TV\<title>\…). Two at a time, pause / resume (continues where it stopped).
  */
 object Downloads {
     private const val PARALLEL = 2
@@ -71,7 +71,9 @@ object Downloads {
         if (custom.isNotEmpty()) return File(custom)
         val home = System.getProperty("user.home")
         val videos = File(home, "Videos").takeIf { it.isDirectory } ?: File(home)
-        return File(videos, "Badboda IPTV")
+        // Downloads made under the old name stay where they are.
+        val old = File(videos, "Badboda IPTV")
+        return if (old.isDirectory) old else File(videos, "Bod TV")
     }
 
     fun fileOf(d: Download): File = File(File(root(), d.folder), d.fileName)
@@ -154,7 +156,10 @@ object Downloads {
                 .header("User-Agent", start.userAgent.ifBlank { DEFAULT_USER_AGENT })
                 .apply { if (have > 0) header("Range", "bytes=$have-") }
                 .build()
-            Core.http.newCall(req).execute().use { r ->
+            val call = Core.http.newCall(req)
+            // Pausing / removing cancels this coroutine: stop the network read right away too.
+            kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]?.invokeOnCompletion { if (it != null) call.cancel() }
+            call.execute().use { r ->
                 if (!r.isSuccessful) throw HttpStatusException(r.code)
                 // The server ignored "continue from": start over.
                 if (have > 0 && r.code != 206) have = 0L
@@ -193,7 +198,10 @@ object Downloads {
         } catch (e: kotlinx.coroutines.CancellationException) {
             // Paused or removed.
         } catch (e: Exception) {
-            set(id) { it.copy(status = DownloadStatus.FAILED, error = e.message ?: e.javaClass.simpleName) }
+            // A cancelled read (pause / remove) is not a failure.
+            if (kotlinx.coroutines.currentCoroutineContext().isActive) {
+                set(id) { it.copy(status = DownloadStatus.FAILED, error = e.message ?: e.javaClass.simpleName) }
+            }
         } finally {
             jobs.remove(id)
             pump()

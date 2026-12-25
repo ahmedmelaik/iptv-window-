@@ -57,9 +57,9 @@ object GoogleSignIn {
                     val target = line.split(' ').getOrNull(1).orEmpty()
                     val q = target.substringAfter('?', "")
                     val page = """
-                        <!doctype html><html><head><meta charset="utf-8"><title>Badboda IPTV</title></head>
+                        <!doctype html><html><head><meta charset="utf-8"><title>Bod TV</title></head>
                         <body style="background:#0D0A19;color:#F2EEFF;font-family:sans-serif;text-align:center;padding-top:80px">
-                        <h2>Badboda IPTV</h2><p>تم تسجيل الدخول. ارجع للتطبيق.<br>Signed in. You can go back to the app.</p></body></html>
+                        <h2>Bod TV - IPTV Player</h2><p>تم تسجيل الدخول. يمكنك العودة إلى التطبيق.<br>Signed in. You can go back to the app.</p></body></html>
                     """.trimIndent().toByteArray(Charsets.UTF_8)
                     val out = socket.getOutputStream()
                     out.write("HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: ${page.size}\r\nConnection: close\r\n\r\n".toByteArray())

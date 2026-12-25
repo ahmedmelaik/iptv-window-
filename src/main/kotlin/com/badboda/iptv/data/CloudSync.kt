@@ -448,7 +448,16 @@ object CloudSync {
 
     fun favoriteChanged(key: String, on: Boolean, t: Long) = local { pushFavorite(key, on, t) }
     fun watchedChanged(url: String, on: Boolean, t: Long) = local { pushWatched(url, on, t) }
-    fun resumeSaved(e: ResumeEntry) = local { pushResume(e) }
+    private val lastResumePush = java.util.concurrent.ConcurrentHashMap<String, Long>()
+
+    /** Positions are saved every 10 s while watching; the cloud gets one a minute, plus the last one. */
+    fun resumeSaved(e: ResumeEntry, force: Boolean = false) {
+        val now = System.currentTimeMillis()
+        val last = lastResumePush[e.url] ?: 0L
+        if (!force && now - last < 60_000) return
+        lastResumePush[e.url] = now
+        local { pushResume(e) }
+    }
     fun resumeRemoved(url: String, t: Long) = local {
         write("users/${saved.account}/resume/${hash(url)}", mapOf("u" to url, "pf" to MAIN, "del" to true, "t" to t))
     }

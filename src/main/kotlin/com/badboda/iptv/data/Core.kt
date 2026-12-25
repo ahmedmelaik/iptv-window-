@@ -22,14 +22,20 @@ object Core {
         .retryOnConnectionFailure(true)
         .build()
 
-    /** %APPDATA%\Badboda IPTV on Windows, ~/.badboda-iptv elsewhere. Can be moved with -Dbadboda.home. */
+    /**
+     * %APPDATA%\Bod TV on Windows, ~/.bodtv elsewhere. Can be moved with -Dbadboda.home.
+     * The folder of the old name (Badboda IPTV) is moved over once, so nothing is lost.
+     */
     val dir: File by lazy {
         val custom = System.getProperty("badboda.home")
-        val base = when {
-            custom != null -> File(custom)
-            System.getenv("APPDATA") != null -> File(System.getenv("APPDATA"), "Badboda IPTV")
-            else -> File(System.getProperty("user.home"), ".badboda-iptv")
+        if (custom != null) return@lazy File(custom).apply { mkdirs() }
+        val appData = System.getenv("APPDATA")
+        val (base, old) = if (appData != null) {
+            File(appData, "Bod TV") to File(appData, "Badboda IPTV")
+        } else {
+            File(System.getProperty("user.home"), ".bodtv") to File(System.getProperty("user.home"), ".badboda-iptv")
         }
+        if (!base.exists() && old.isDirectory) runCatching { old.renameTo(base) }
         base.apply { mkdirs() }
     }
 

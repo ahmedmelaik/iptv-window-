@@ -7,7 +7,7 @@ plugins {
     id("org.jetbrains.compose") version "1.7.3"
 }
 
-val appVersion = "1.3.0"
+val appVersion = "1.4.0"
 
 group = "com.badboda.iptv"
 version = appVersion
@@ -74,17 +74,17 @@ compose.desktop {
         jvmArgs += listOf("-Dfile.encoding=UTF-8", "-Dsun.java2d.uiScale.enabled=true")
         nativeDistributions {
             targetFormats(TargetFormat.Msi, TargetFormat.Exe)
-            packageName = "Badboda IPTV"
+            packageName = "Bod TV - IPTV Player"
             packageVersion = appVersion
-            description = "Badboda IPTV for Windows"
-            vendor = "Badboda"
-            copyright = "Badboda"
+            description = "Bod TV - IPTV Player for Windows"
+            vendor = "Bod TV"
+            copyright = "Bod TV"
             // Bundled VLC (libvlc + plugins), put in vlc/windows by CI. Shipped next to the app.
             appResourcesRootDir.set(project.layout.projectDirectory.dir("vlc"))
             modules("java.naming", "java.sql", "jdk.unsupported", "java.net.http", "jdk.crypto.ec", "jdk.charsets", "jdk.localedata")
             windows {
                 iconFile.set(project.file("icons/icon.ico"))
-                menuGroup = "Badboda"
+                menuGroup = "Bod TV"
                 shortcut = true
                 dirChooser = true
                 perUserInstall = true

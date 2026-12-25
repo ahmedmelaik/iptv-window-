@@ -221,7 +221,7 @@ fun SettingsScreen(model: AppModel) {
             }
 
             Card(S.about) {
-                Text("Badboda IPTV · ${S.version(BuildInfo.VERSION)}", fontWeight = FontWeight.Bold)
+                Text("${S.appName} · ${S.version(BuildInfo.VERSION)}", fontWeight = FontWeight.Bold)
                 Text(S.keysHelp, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
